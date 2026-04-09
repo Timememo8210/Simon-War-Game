@@ -2,1052 +2,1282 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>⚔️ Simon's War Game ⚔️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>War of Ages 时代之战</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
-html,body{width:100%;height:100%;overflow:hidden;background:#0a0e1a;font-family:'Segoe UI',system-ui,sans-serif;color:#e0e0e0;touch-action:manipulation;user-select:none;}
-#app{display:flex;flex-direction:column;height:100%;width:100%;}
+:root{--bg:#1a1a2e;--bg2:#16213e;--panel:#0f3460;--accent:#e94560;--gold:#ffd700;--text:#eee;--text2:#aaa;--border:#333;--success:#4ecca3;--danger:#e94560;--info:#3282b8;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh;}
+button{cursor:pointer;font-family:inherit;border:none;border-radius:6px;padding:8px 16px;font-size:14px;transition:all .2s;}
+button:hover{transform:translateY(-1px);filter:brightness(1.15);}
+button:active{transform:translateY(0);filter:brightness(0.95);}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-success{background:var(--success);color:#fff;}
+.btn-gold{background:linear-gradient(135deg,#ffd700,#ffaa00);color:#1a1a2e;font-weight:bold;}
+.btn-info{background:var(--info);color:#fff;}
+.btn-sm{padding:4px 10px;font-size:12px;}
 
-/* MENU SCREEN */
-#menu-screen{position:absolute;inset:0;background:linear-gradient(135deg,#0a0e1a 0%,#1a1040 50%,#0a2040 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;gap:20px;}
-#menu-screen h1{font-size:clamp(28px,6vw,56px);color:#ff6b35;text-shadow:0 0 20px rgba(255,107,53,0.5),0 4px 8px rgba(0,0,0,0.5);margin-bottom:10px;text-align:center;}
-#menu-screen h1 span{color:#ffd700;}
-.menu-subtitle{font-size:clamp(14px,3vw,20px);color:#88aacc;margin-bottom:20px;}
-.menu-btn{background:linear-gradient(135deg,#2a3a5c,#1a2a4c);border:2px solid #3a5a8c;color:#e0e8f0;padding:14px 40px;font-size:clamp(16px,3vw,22px);border-radius:12px;cursor:pointer;transition:all 0.3s;min-width:200px;text-align:center;}
-.menu-btn:hover,.menu-btn:active{background:linear-gradient(135deg,#3a5a8c,#2a4a7c);border-color:#5a8abc;transform:scale(1.05);box-shadow:0 0 20px rgba(90,138,188,0.3);}
-.map-grid{display:flex;gap:15px;flex-wrap:wrap;justify-content:center;margin-top:10px;}
-.map-card{background:linear-gradient(135deg,#1a2a4c,#0a1a3c);border:2px solid #2a4a6c;border-radius:16px;padding:20px;width:180px;text-align:center;cursor:pointer;transition:all 0.3s;}
-.map-card:hover,.map-card.selected{border-color:#ff6b35;box-shadow:0 0 20px rgba(255,107,53,0.3);transform:scale(1.05);}
-.map-card .emoji{font-size:40px;}
-.map-card .name{font-size:16px;margin-top:8px;color:#ffcc80;}
+/* Menu Screen */
+#menu-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center;}
+#menu-screen h1{font-size:clamp(2.5rem,6vw,4.5rem);background:linear-gradient(135deg,var(--gold),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;text-shadow:none;}
+#menu-screen .subtitle{font-size:clamp(1rem,3vw,1.5rem);color:var(--text2);margin-bottom:40px;}
+.menu-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin:10px 0;max-width:600px;width:100%;}
+.menu-section h3{margin-bottom:12px;color:var(--gold);}
+.era-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;}
+.era-btn{padding:12px 8px;background:var(--panel);color:var(--text);border:2px solid transparent;border-radius:8px;font-size:13px;transition:all .3s;}
+.era-btn:hover,.era-btn.selected{border-color:var(--gold);background:rgba(255,215,0,.1);}
+.era-btn .era-icon{font-size:24px;display:block;margin-bottom:4px;}
+.nation-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-height:300px;overflow-y:auto;}
+.nation-card{padding:10px;background:var(--panel);border:2px solid transparent;border-radius:8px;cursor:pointer;transition:all .3s;text-align:left;}
+.nation-card:hover,.nation-card.selected{border-color:var(--gold);}
+.nation-card .stars{color:var(--gold);font-size:12px;}
+.nation-card .nname{font-weight:bold;font-size:13px;margin:2px 0;}
+.nation-card .ndesc{font-size:11px;color:var(--text2);}
+.ai-settings{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;}
+.ai-settings label{font-size:13px;display:flex;align-items:center;gap:4px;}
+.ai-settings select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:4px 8px;}
 
-/* SETUP SCREEN */
-#setup-screen{position:absolute;inset:0;background:linear-gradient(135deg,#0a0e1a,#1a1040);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:99;gap:15px;padding:20px;}
-#setup-screen h2{font-size:clamp(20px,4vw,32px);color:#ff6b35;}
-.faction-grid{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:700px;}
-.faction-card{background:linear-gradient(135deg,#1a2a4c,#0a1a3c);border:3px solid #2a4a6c;border-radius:14px;padding:12px 16px;cursor:pointer;transition:all 0.3s;text-align:center;min-width:120px;}
-.faction-card:hover{transform:scale(1.05);}
-.faction-card.selected{border-width:3px;box-shadow:0 0 15px currentColor;}
-.faction-card .color-dot{width:24px;height:24px;border-radius:50%;margin:0 auto 6px;}
-.faction-card .fname{font-size:14px;font-weight:bold;}
-.faction-card .fcount{font-size:11px;color:#88aacc;}
+/* Top Bar */
+#top-bar{display:none;background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 12px;align-items:center;gap:12px;font-size:13px;flex-wrap:wrap;}
+#top-bar.active{display:flex;}
+.top-info{display:flex;align-items:center;gap:6px;}
+.top-info .phase-badge{background:var(--accent);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;}
+.top-info .gold-display{color:var(--gold);font-weight:bold;}
+.top-info .turn-display{color:var(--info);}
+.progress-bar{flex:1;min-width:100px;max-width:200px;height:12px;background:var(--panel);border-radius:6px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--success),var(--gold));border-radius:6px;transition:width .5s;}
+#lang-toggle{margin-left:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);font-size:16px;padding:4px 10px;}
 
-/* TOP BAR */
-#top-bar{background:linear-gradient(90deg,#0d1525,#152035,#0d1525);border-bottom:1px solid #1a3050;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;min-height:44px;flex-shrink:0;z-index:10;}
-#top-bar .title{font-size:clamp(14px,2.5vw,18px);color:#ff6b35;font-weight:bold;white-space:nowrap;}
-.player-bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
-.pbadge{padding:3px 8px;border-radius:8px;font-size:clamp(10px,1.8vw,13px);font-weight:bold;display:flex;align-items:center;gap:4px;border:2px solid transparent;transition:all 0.3s;}
-.pbadge.active{border-color:#fff;box-shadow:0 0 10px currentColor;animation:pulse 1.5s infinite;}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.7}}
-.pbadge.eliminated{opacity:0.3;text-decoration:line-through;}
-.turn-info{font-size:clamp(11px,2vw,14px);color:#88aacc;text-align:center;white-space:nowrap;}
-.phase-badge{padding:2px 10px;border-radius:10px;font-size:clamp(11px,2vw,13px);font-weight:bold;text-transform:uppercase;}
+/* Game Layout */
+#game-screen{display:none;height:calc(100vh - 42px);overflow:hidden;}
+#game-screen.active{display:flex;}
+#map-container{flex:1;position:relative;overflow:hidden;background:var(--bg);}
+#map-svg{width:100%;height:100%;}
+.territory{stroke:#2a2a4a;stroke-width:1.5;cursor:pointer;transition:opacity .2s,filter .2s;opacity:.85;}
+.territory:hover{opacity:1;filter:brightness(1.3);}
+.territory.selected{stroke:var(--gold);stroke-width:3;opacity:1;}
+.territory.attack-target{stroke:var(--danger);stroke-width:2.5;animation:pulse-red 1s infinite;opacity:1;}
+.territory.move-target{stroke:var(--success);stroke-width:2.5;animation:pulse-green 1s infinite;opacity:1;}
+@keyframes pulse-red{0%,100%{filter:brightness(1);}50%{filter:brightness(1.5) drop-shadow(0 0 4px var(--danger));}}
+@keyframes pulse-green{0%,100%{filter:brightness(1);}50%{filter:brightness(1.3) drop-shadow(0 0 4px var(--success));}}
+.territory-label{font-size:7px;fill:#fff;pointer-events:none;text-anchor:middle;font-weight:bold;text-shadow:0 0 3px rgba(0,0,0,.8);}
+.unit-icons{font-size:5px;pointer-events:none;text-anchor:middle;}
+.capital-marker{fill:var(--gold);stroke:#000;stroke-width:.5;pointer-events:none;}
 
-/* MAP AREA */
-#map-container{flex:1;position:relative;overflow:hidden;background:#0d1525;}
-#game-map{width:100%;height:100%;}
-#game-map svg{width:100%;height:100%;}
-.territory{cursor:pointer;transition:all 0.3s;stroke:#1a3050;stroke-width:1.5;}
-.territory:hover{stroke:#fff;stroke-width:2.5;filter:brightness(1.3);}
-.territory.selected{stroke:#fff;stroke-width:3;filter:brightness(1.4);animation:selPulse 0.8s infinite alternate;}
-@keyframes selPulse{from{filter:brightness(1.4)}to{filter:brightness(1.8)}}
-.territory.valid-target{stroke:#ffd700;stroke-width:2.5;stroke-dasharray:6 3;}
-.troop-label{font-size:11px;font-weight:bold;fill:#fff;pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:2.5px;text-shadow:none;}
-.troop-label-bg{fill:rgba(0,0,0,0.5);rx:8;ry:8;}
-.name-label{font-size:8px;fill:rgba(255,255,255,0.6);pointer-events:none;text-anchor:middle;}
+/* Side Panel */
+#side-panel{width:320px;background:var(--bg2);border-left:1px solid var(--border);overflow-y:auto;padding:12px;font-size:13px;}
+#side-panel h3{color:var(--gold);margin-bottom:8px;font-size:15px;}
+.panel-section{background:var(--panel);border-radius:8px;padding:10px;margin-bottom:8px;}
+.panel-section h4{color:var(--info);margin-bottom:6px;font-size:12px;text-transform:uppercase;letter-spacing:1px;}
+.unit-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.unit-row:last-child{border:none;}
+.unit-icon{font-size:18px;}
+.recruit-controls{display:flex;align-items:center;gap:4px;}
+.recruit-controls button{width:24px;height:24px;padding:0;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.recruit-count{width:20px;text-align:center;font-weight:bold;}
+.action-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
 
-/* BOTTOM PANEL */
-#bottom-panel{background:linear-gradient(0deg,#0a1020,#0d1525);border-top:1px solid #1a3050;padding:8px 12px;min-height:80px;flex-shrink:0;display:flex;flex-direction:column;gap:6px;}
-.action-info{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.action-text{font-size:clamp(12px,2.2vw,15px);color:#aaccdd;flex:1;}
-.action-buttons{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-.act-btn{padding:8px 18px;border-radius:10px;border:2px solid;font-size:clamp(12px,2vw,14px);font-weight:bold;cursor:pointer;transition:all 0.2s;background:rgba(255,255,255,0.05);}
-.act-btn:hover{transform:scale(1.05);filter:brightness(1.2);}
-.act-btn:active{transform:scale(0.95);}
-.act-btn.deploy{border-color:#4caf50;color:#4caf50;}
-.act-btn.attack{border-color:#f44336;color:#f44336;}
-.act-btn.fortify{border-color:#2196f3;color:#2196f3;}
-.act-btn.end{border-color:#ff9800;color:#ff9800;}
-.act-btn.neutral{border-color:#888;color:#ccc;}
-.act-btn:disabled{opacity:0.3;cursor:not-allowed;transform:none!important;}
+/* Phase Banner */
+.phase-banner{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.9);color:var(--gold);padding:20px 40px;border-radius:12px;font-size:24px;font-weight:bold;z-index:100;animation:banner-in .5s ease-out;pointer-events:none;border:2px solid var(--gold);}
+@keyframes banner-in{from{opacity:0;transform:translate(-50%,-50%) scale(0.5);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
 
-/* DICE DISPLAY */
-#dice-display{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(10,15,30,0.95);border:2px solid #3a5a8c;border-radius:16px;padding:20px 30px;z-index:50;text-align:center;min-width:280px;box-shadow:0 0 40px rgba(0,0,0,0.8);}
-#dice-display h3{margin-bottom:12px;font-size:18px;}
-.dice-row{display:flex;gap:10px;justify-content:center;margin:8px 0;}
-.die{width:36px;height:36px;background:#1a2a4c;border:2px solid #3a5a8c;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;}
-.die.atk{color:#ff6b6b;}
-.die.def{color:#6b9fff;}
-.dice-result{margin-top:10px;font-size:16px;font-weight:bold;}
-#dice-display .close-btn{margin-top:12px;padding:6px 20px;background:#2a3a5c;border:1px solid #3a5a8c;color:#ccc;border-radius:8px;cursor:pointer;}
+/* Combat overlay */
+#combat-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;}
+#combat-overlay.active{display:flex;}
+.combat-box{background:var(--bg2);border:2px solid var(--accent);border-radius:12px;padding:24px;max-width:500px;width:90%;text-align:center;}
+.combat-box h2{color:var(--danger);margin-bottom:12px;}
+.combat-units{display:flex;justify-content:space-around;margin:16px 0;}
+.combat-side{padding:12px;background:var(--panel);border-radius:8px;min-width:120px;}
+.combat-side .side-label{font-weight:bold;color:var(--gold);margin-bottom:8px;}
+.combat-result{font-size:20px;font-weight:bold;margin:12px 0;padding:12px;border-radius:8px;}
+.combat-result.victory{background:rgba(78,204,163,.2);color:var(--success);}
+.combat-result.defeat{background:rgba(233,69,96,.2);color:var(--danger);}
 
-/* MODAL */
-.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.7);z-index:80;display:none;align-items:center;justify-content:center;padding:20px;}
-.modal-overlay.show{display:flex;}
-.modal-box{background:linear-gradient(135deg,#0d1525,#1a2a4c);border:2px solid #3a5a8c;border-radius:16px;padding:24px;max-width:400px;width:100%;text-align:center;}
-.modal-box h3{color:#ff6b35;margin-bottom:12px;font-size:20px;}
-.modal-box p{margin-bottom:16px;color:#aaccdd;line-height:1.5;}
+/* Game Over */
+#game-over{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.9);z-index:300;align-items:center;justify-content:center;flex-direction:column;}
+#game-over.active{display:flex;}
+#game-over h1{font-size:48px;margin-bottom:12px;}
+#game-over p{font-size:18px;color:var(--text2);margin-bottom:24px;}
 
-/* GAME OVER */
-#game-over{position:absolute;inset:0;background:rgba(0,0,0,0.9);z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;}
-#game-over h1{font-size:clamp(28px,6vw,48px);text-shadow:0 0 30px currentColor;}
-#game-over p{font-size:18px;color:#aaccdd;}
-
-/* ATTACK ANIMATION */
-@keyframes attackFlash{0%{filter:brightness(1)}25%{filter:brightness(2)}50%{filter:brightness(0.5)}100%{filter:brightness(1)}}
-.attack-anim{animation:attackFlash 0.6s ease-out;}
-
-/* CONQUER ANIMATION */
-@keyframes conquerPulse{0%{opacity:0.5;transform:scale(0.95)}50%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
-
-/* RESPONSIVE */
-@media(max-width:600px){
-  #top-bar{flex-direction:column;gap:4px;padding:4px 8px;}
-  .player-bar{gap:4px;}
-  .pbadge{padding:2px 5px;font-size:10px;}
-  #bottom-panel{padding:6px 8px;min-height:70px;}
-  .act-btn{padding:6px 12px;font-size:12px;}
+/* Mobile */
+@media(max-width:768px){
+  #game-screen.active{flex-direction:column;}
+  #map-container{height:55vh;flex:none;}
+  #side-panel{width:100%;height:45vh;border-left:none;border-top:1px solid var(--border);}
+  .territory-label{font-size:5px;}
+  #top-bar{font-size:11px;padding:4px 8px;gap:6px;}
+  .progress-bar{min-width:60px;}
 }
+.scrollbar::-webkit-scrollbar{width:6px;}
+.scrollbar::-webkit-scrollbar-track{background:var(--bg);}
+.scrollbar::-webkit-scrollbar-thumb{background:var(--panel);border-radius:3px;}
+.mini-map-legend{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:11px;}
+.legend-color{width:12px;height:12px;border-radius:2px;}
 </style>
 </head>
 <body>
-<div id="app">
-  <!-- MENU SCREEN -->
-  <div id="menu-screen">
-    <h1>⚔️ <span>Simon's</span> War Game ⚔️</h1>
-    <p class="menu-subtitle">Conquer the world, one territory at a time!</p>
-    <p style="color:#667;margin-bottom:5px;font-size:14px;">Choose your battlefield:</p>
-    <div class="map-grid" id="map-grid"></div>
-    <button class="menu-btn" id="start-btn" style="margin-top:15px;" disabled>Select a Map</button>
-    <div style="margin-top:15px;display:flex;gap:10px;">
-      <button class="menu-btn" style="font-size:14px;padding:8px 20px;background:linear-gradient(135deg,#1a3a2c,#0a2a1c);border-color:#2a6a4c;" id="load-btn">Load Saved Game</button>
-    </div>
-  </div>
 
-  <!-- SETUP SCREEN -->
-  <div id="setup-screen">
-    <h2>Choose Your Faction</h2>
-    <p style="color:#88aacc;">Pick your color and starting position</p>
-    <div class="faction-grid" id="faction-grid"></div>
-    <div style="display:flex;gap:10px;margin-top:10px;">
-      <button class="menu-btn" style="font-size:14px;padding:10px 24px;background:linear-gradient(135deg,#1a3a2c,#0a2a1c);border-color:#2a6a4c;" id="back-btn">← Back</button>
-      <button class="menu-btn" style="font-size:14px;padding:10px 24px;" id="play-btn" disabled>Select a Faction</button>
-    </div>
+<!-- MENU SCREEN -->
+<div id="menu-screen">
+  <h1 data-i18n="title">War of Ages</h1>
+  <div class="subtitle" data-i18n="subtitle">时代之战</div>
+  
+  <div class="menu-section">
+    <h3 data-i18n="select_era">Select Era</h3>
+    <div class="era-grid" id="era-grid"></div>
   </div>
-
-  <!-- GAME SCREEN -->
-  <div id="game-screen" style="display:none;flex-direction:column;height:100%;">
-    <div id="top-bar">
-      <div class="title">⚔️ Simon's War</div>
-      <div class="player-bar" id="player-bar"></div>
-      <div class="turn-info" id="turn-info">Turn 1 • Deploy</div>
-    </div>
-    <div id="map-container">
-      <svg id="game-map" xmlns="http://www.w3.org/2000/svg"></svg>
-      <div id="dice-display">
-        <h3 id="dice-title">Battle!</h3>
-        <div style="display:flex;justify-content:space-around;">
-          <div><div style="color:#ff6b6b;font-size:13px;margin-bottom:4px;">⚔️ Attacker</div><div class="dice-row" id="atk-dice"></div></div>
-          <div><div style="color:#6b9fff;font-size:13px;margin-bottom:4px;">🛡️ Defender</div><div class="dice-row" id="def-dice"></div></div>
-        </div>
-        <div class="dice-result" id="dice-result"></div>
-        <button class="close-btn" id="dice-close">Continue</button>
-      </div>
-    </div>
-    <div id="bottom-panel">
-      <div class="action-info">
-        <div class="action-text" id="action-text">Deploy your troops!</div>
-      </div>
-      <div class="action-buttons" id="action-buttons"></div>
-    </div>
-    <div class="modal-overlay" id="modal-overlay">
-      <div class="modal-box" id="modal-box">
-        <h3 id="modal-title"></h3>
-        <p id="modal-text"></p>
-        <button class="menu-btn" id="modal-btn" style="font-size:14px;padding:8px 20px;">OK</button>
-      </div>
-    </div>
-    <div id="game-over">
-      <h1 id="winner-text">🏆 Victory! 🏆</h1>
-      <p id="winner-sub"></p>
-      <button class="menu-btn" id="replay-btn">Play Again</button>
+  
+  <div class="menu-section" id="nation-select" style="display:none;">
+    <h3 data-i18n="select_nation">Select Your Nation</h3>
+    <div class="nation-grid" id="nation-grid"></div>
+  </div>
+  
+  <div class="menu-section" id="ai-select" style="display:none;">
+    <h3 data-i18n="ai_settings">AI Opponents</h3>
+    <div id="ai-list"></div>
+    <div style="margin-top:12px;">
+      <button class="btn-gold" id="start-btn" data-i18n="start_game" onclick="startGame()">Start Game</button>
     </div>
   </div>
 </div>
 
-<script>
-// ============================================================
-// GAME DATA - Maps, territories, adjacencies
-// ============================================================
-const COLORS = ['#e74c3c','#2ecc71','#3498db','#f39c12','#9b59b6','#1abc9c','#e67e22','#e84393'];
-const COLOR_NAMES = ['Red','Green','Blue','Gold','Purple','Teal','Orange','Pink'];
-const AI_NAMES = ['Commander Alpha','General Bravo','Captain Charlie','Major Delta','Colonel Echo'];
-const DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+<!-- GAME SCREEN -->
+<div id="top-bar">
+  <div class="top-info"><span class="phase-badge" id="phase-display"></span></div>
+  <div class="top-info"><span data-i18n="turn">Turn</span>: <span id="turn-display">1</span></div>
+  <div class="top-info"><span data-i18n="gold">Gold</span>: <span class="gold-display" id="gold-display">0</span></div>
+  <div class="top-info"><span data-i18n="territories">Territories</span>: <span id="terr-display">0</span></div>
+  <div class="top-info" style="gap:4px;"><span data-i18n="victory">Victory</span>:
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <span id="progress-pct">0%</span>
+  </div>
+  <button id="lang-toggle" onclick="toggleLang()">🌐</button>
+</div>
 
-const MAPS = {
-  world: {
-    name: '🌍 World Map',
-    viewBox: '0 0 1000 500',
-    territories: [
-      {id:'na_cana',name:'Canada',cx:200,cy:100,path:'M80,55 L140,40 L220,35 L290,50 L310,80 L280,110 L230,120 L170,115 L100,100 Z'},
-      {id:'na_usa',name:'USA',cx:210,cy:170,path:'M130,120 L230,120 L290,100 L310,120 L300,160 L280,185 L240,200 L180,195 L140,180 L125,150 Z'},
-      {id:'na_mex',name:'Mexico',cx:190,cy:240,path:'M140,195 L180,195 L220,200 L250,220 L240,260 L200,275 L160,265 L130,240 Z'},
-      {id:'sa_bra',name:'Brazil',cx:300,cy:330,path:'M240,270 L280,260 L330,275 L350,310 L340,370 L300,390 L260,370 L240,330 Z'},
-      {id:'sa_arg',name:'Argentina',cx:290,cy:420,path:'M260,375 L300,390 L310,430 L290,465 L260,460 L250,420 Z'},
-      {id:'eu_uk',name:'UK',cx:440,cy:105,path:'M430,80 L450,78 L455,95 L448,115 L435,110 L428,95 Z'},
-      {id:'eu_fra',name:'France',cx:470,cy:150,path:'M445,115 L475,110 L495,125 L490,160 L470,170 L448,165 L440,140 Z'},
-      {id:'eu_ger',name:'Germany',cx:510,cy:120,path:'M480,90 L515,85 L530,100 L525,125 L505,135 L485,130 L475,110 Z'},
-      {id:'eu_rus',name:'W. Russia',cx:570,cy:100,path:'M530,70 L600,60 L650,75 L655,110 L630,130 L580,135 L535,125 L525,100 Z'},
-      {id:'af_north',name:'N. Africa',cx:470,cy:230,path:'M420,175 L480,170 L510,195 L500,245 L470,260 L430,250 L415,220 Z'},
-      {id:'af_cent',name:'C. Africa',cx:490,cy:310,path:'M430,255 L470,260 L510,250 L530,280 L520,330 L490,345 L450,340 L420,310 Z'},
-      {id:'af_south',name:'S. Africa',cx:490,cy:400,path:'M440,345 L490,345 L520,360 L515,410 L490,435 L455,425 L435,395 Z'},
-      {id:'as_mide',name:'Middle East',cx:600,cy:195,path:'M555,160 L600,150 L640,165 L650,200 L630,225 L590,230 L560,215 L550,185 Z'},
-      {id:'as_ind',name:'India',cx:660,cy:270,path:'M630,225 L670,215 L700,235 L705,280 L690,320 L660,325 L635,300 L625,260 Z'},
-      {id:'as_chi',name:'China',cx:720,cy:175,path:'M660,100 L710,85 L770,95 L790,130 L775,175 L740,200 L700,205 L665,185 L650,145 Z'},
-      {id:'as_sea',name:'SE Asia',cx:720,cy:275,path:'M690,230 L730,220 L760,240 L755,280 L735,310 L700,315 L685,285 L680,255 Z'},
-      {id:'as_sib',name:'Siberia',cx:780,cy:70,path:'M660,55 L730,40 L830,35 L890,50 L880,85 L830,100 L770,105 L700,100 L660,80 Z'},
-      {id:'as_jap',name:'Japan',cx:840,cy:145,path:'M825,115 L840,110 L855,120 L858,150 L848,175 L833,170 L822,150 Z'},
-      {id:'oc_aus',name:'Australia',cx:800,cy:380,path:'M750,340 L800,330 L845,345 L860,380 L845,420 L800,435 L755,420 L740,385 Z'},
-      {id:'na_gree',name:'Greenland',cx:340,cy:45,path:'M290,25 L340,18 L380,28 L385,55 L360,68 L320,65 L295,50 Z'},
-      {id:'as_mong',name:'Mongolia',cx:770,cy:130,path:'M720,105 L770,100 L810,110 L815,140 L790,155 L745,150 L720,135 Z'},
-    ],
-    adjacencies: [
-      ['na_cana','na_usa'],['na_cana','na_gree'],['na_usa','na_mex'],['na_usa','na_gree'],
-      ['na_mex','sa_bra'],['sa_bra','sa_arg'],['sa_bra','af_cent'],
-      ['eu_uk','eu_fra'],['eu_uk','na_cana'],['eu_fra','eu_ger'],['eu_fra','af_north'],
-      ['eu_ger','eu_rus'],['eu_ger','eu_uk'],['eu_rus','as_sib'],['eu_rus','as_mide'],['eu_rus','as_chi'],
-      ['af_north','af_cent'],['af_north','eu_fra'],['af_north','as_mide'],
-      ['af_cent','af_south'],['af_cent','sa_bra'],['af_cent','af_north'],
-      ['af_south','af_cent'],
-      ['as_mide','as_ind'],['as_mide','af_north'],['as_mide','eu_rus'],
-      ['as_ind','as_chi'],['as_ind','as_sea'],['as_ind','as_mide'],
-      ['as_chi','as_mong'],['as_chi','as_sib'],['as_chi','as_sea'],['as_chi','as_jap'],
-      ['as_sea','oc_aus'],['as_sea','as_chi'],['as_sea','as_ind'],
-      ['as_sib','as_mong'],['as_sib','as_jap'],['as_sib','na_gree'],
-      ['as_jap','as_mong'],['as_jap','as_chi'],
-      ['oc_aus','as_sea'],
-      ['as_mong','as_sib'],['as_mong','as_chi'],
-      ['na_gree','na_cana'],['na_gree','eu_uk'],
-    ]
-  },
-  europe: {
-    name: '🏰 Europe Map',
-    viewBox: '0 0 800 600',
-    territories: [
-      {id:'uk',name:'United Kingdom',cx:180,cy:140,path:'M155,100 L190,95 L200,115 L195,145 L180,160 L160,155 L150,130 Z'},
-      {id:'sp',name:'Spain',cx:155,cy:265,path:'M110,225 L165,215 L195,230 L200,270 L185,305 L155,315 L120,300 L105,270 Z'},
-      {id:'fr',name:'France',cx:225,cy:220,path:'M185,165 L240,160 L265,180 L260,220 L245,250 L210,255 L185,240 L178,200 Z'},
-      {id:'de',name:'Germany',cx:310,cy:170,path:'M275,130 L330,125 L350,145 L345,180 L325,200 L290,195 L270,175 Z'},
-      {id:'it',name:'Italy',cx:295,cy:290,path:'M260,240 L290,235 L310,255 L325,295 L310,335 L285,345 L265,320 L255,285 Z'},
-      {id:'pl',name:'Poland',cx:380,cy:155,path:'M345,120 L395,115 L415,135 L410,170 L385,185 L350,180 Z'},
-      {id:'sc',name:'Scandinavia',cx:310,cy:70,path:'M270,30 L320,20 L360,35 L370,70 L355,100 L320,110 L285,100 L265,70 Z'},
-      {id:'ua',name:'Ukraine',cx:470,cy:190,path:'M420,150 L500,140 L540,165 L535,210 L505,230 L450,235 L415,210 Z'},
-      {id:'tr',name:'Turkey',cx:460,cy:310,path:'M395,275 L460,265 L510,280 L520,315 L500,345 L445,350 L400,335 L385,305 Z'},
-      {id:'gr',name:'Greece',cx:350,cy:355,path:'M315,320 L350,315 L370,335 L365,370 L345,390 L320,380 L310,355 Z'},
-      {id:'ru',name:'Russia',cx:580,cy:140,path:'M530,60 L650,45 L710,70 L720,130 L690,190 L620,210 L550,200 L520,160 Z'},
-      {id:'ro',name:'Romania',cx:420,cy:260,path:'M390,235 L430,230 L450,250 L445,280 L420,290 L395,275 Z'},
-      {id:'bal',name:'Balkans',cx:370,cy:310,path:'M345,280 L390,270 L405,295 L395,325 L365,335 L340,320 Z'},
-    ],
-    adjacencies: [
-      ['uk','fr'],['uk','de'],['uk','sp'],
-      ['sp','fr'],['fr','de'],['fr','it'],['fr','sp'],
-      ['de','pl'],['de','sc'],['de','it'],['de','fr'],
-      ['it','gr'],['it','bal'],['it','fr'],
-      ['pl','sc'],['pl','ua'],['pl','de'],['pl','ro'],
-      ['sc','ru'],['sc','de'],['sc','uk'],
-      ['ua','ru'],['ua','tr'],['ua','ro'],['ua','pl'],
-      ['tr','gr'],['tr','ro'],['tr','bal'],['tr','ua'],
-      ['gr','bal'],['gr','it'],['gr','tr'],
-      ['ru','sc'],['ru','ua'],
-      ['ro','bal'],['ro','ua'],['ro','tr'],['ro','it'],
-      ['bal','it'],['bal','gr'],['bal','tr'],['bal','ro'],
-    ]
-  },
-  asia: {
-    name: '🏯 Asia Map',
-    viewBox: '0 0 900 600',
-    territories: [
-      {id:'ru_sib',name:'Siberia',cx:550,cy:80,path:'M400,40 L550,25 L700,35 L750,60 L740,100 L650,115 L530,110 L420,95 Z'},
-      {id:'mon',name:'Mongolia',cx:550,cy:180,path:'M490,130 L590,120 L630,145 L625,190 L590,215 L520,210 L485,190 Z'},
-      {id:'chi',name:'China',cx:530,cy:310,path:'M430,230 L560,220 L620,250 L640,310 L620,370 L560,395 L480,380 L430,340 L420,280 Z'},
-      {id:'jap',name:'Japan',cx:700,cy:200,path:'M685,155 L705,150 L720,165 L718,200 L710,240 L695,235 L682,205 Z'},
-      {id:'kor',name:'Korea',cx:650,cy:225,path:'M632,195 L660,188 L670,210 L665,240 L648,250 L635,235 Z'},
-      {id:'ind',name:'India',cx:490,cy:410,path:'M430,360 L500,350 L545,375 L550,430 L530,480 L490,500 L450,490 L420,450 L410,400 Z'},
-      {id:'sea',name:'SE Asia',cx:600,cy:420,path:'M555,365 L630,355 L665,380 L660,430 L635,470 L590,480 L555,455 L545,410 Z'},
-      {id:'mide',name:'Middle East',cx:280,cy:250,path:'M210,200 L310,190 L350,215 L355,260 L330,295 L280,305 L230,290 L205,255 Z'},
-      {id:'cen',name:'Central Asia',cx:380,cy:180,path:'M310,130 L410,120 L450,150 L440,200 L400,220 L345,215 L315,190 Z'},
-      {id:'per',name:'Persia',cx:360,cy:310,path:'M300,265 L380,260 L420,285 L425,330 L400,360 L350,365 L305,345 L290,310 Z'},
-      {id:'phi',name:'Philippines',cx:700,cy:400,path:'M688,370 L712,365 L720,385 L715,420 L700,435 L688,420 Z'},
-      {id:'ino',name:'Indonesia',cx:650,cy:510,path:'M580,485 L660,478 L710,495 L720,530 L690,555 L630,555 L585,535 Z'},
-      {id:'pak',name:'Pakistan',cx:400,cy:340,path:'M360,300 L420,290 L445,315 L440,355 L415,375 L375,370 L350,345 Z'},
-      {id:'afg',name:'Afghanistan',cx:380,cy:250,path:'M340,215 L410,220 L435,240 L430,275 L400,290 L350,285 L330,260 Z'},
-    ],
-    adjacencies: [
-      ['ru_sib','mon'],['ru_sib','cen'],['ru_sib','jap'],
-      ['mon','chi'],['mon','jap'],['mon','kor'],['mon','cen'],
-      ['chi','kor'],['chi','ind'],['chi','sea'],['chi','pak'],
-      ['jap','kor'],['jap','phi'],
-      ['kor','jap'],['kor','chi'],
-      ['ind','pak'],['ind','sea'],['ind','chi'],
-      ['sea','phi'],['sea','ino'],['sea','ind'],['sea','chi'],
-      ['mide','cen'],['mide','per'],['mide','afg'],
-      ['cen','ru_sib'],['cen','mon'],['cen','afg'],['cen','mide'],['cen','per'],
-      ['per','mide'],['per','afg'],['per','pak'],['per','cen'],['per','ind'],
-      ['phi','sea'],['phi','ino'],['phi','jap'],
-      ['ino','sea'],['ino','phi'],
-      ['pak','afg'],['pak','per'],['pak','ind'],['pak','chi'],
-      ['afg','cen'],['afg','mide'],['afg','per'],['afg','pak'],
-    ]
-  }
+<div id="game-screen">
+  <div id="map-container">
+    <svg id="map-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <div id="side-panel" class="scrollbar"></div>
+</div>
+
+<div id="combat-overlay">
+  <div class="combat-box" id="combat-box"></div>
+</div>
+
+<div id="game-over">
+  <h1 id="go-title"></h1>
+  <p id="go-subtitle"></p>
+  <button class="btn-gold" onclick="location.reload()" data-i18n="play_again">Play Again</button>
+</div>
+
+<script>
+// ==================== I18N ====================
+let LANG = localStorage.getItem('woa_lang') || 'en';
+const I18N = {
+  title:{en:'War of Ages',zh:'时代之战'},subtitle:{en:'Conquer through the ages',zh:'穿越时代的征服'},
+  select_era:{en:'Select Era',zh:'选择时代'},select_nation:{en:'Select Your Nation',zh:'选择你的国家'},
+  ai_settings:{en:'AI Opponents',zh:'AI 对手'},start_game:{en:'Start Game!',zh:'开始游戏!'},
+  turn:{en:'Turn',zh:'回合'},gold:{en:'Gold',zh:'金币'},territories:{en:'Territories',zh:'领土'},
+  victory:{en:'Victory',zh:'胜利'},income_phase:{en:'💰 Income Phase',zh:'💰 收入阶段'},
+  recruit_phase:{en:'🎖️ Recruit Phase',zh:'🎖️ 招募阶段'},move_phase:{en:'🚶 Move Phase',zh:'🚶 移动阶段'},
+  attack_phase:{en:'⚔️ Attack Phase',zh:'⚔️ 进攻阶段'},end_turn:{en:'End Turn',zh:'结束回合'},
+  your_territory:{en:'Your Territory',zh:'你的领土'},enemy_territory:{en:'Enemy Territory',zh:'敌方领土'},
+  neutral:{en:'Neutral',zh:'中立'},capital:{en:'⭐ Capital',zh:'⭐ 首都'},
+  income:{en:'Income',zh:'收入'},units:{en:'Units',zh:'单位'},attack_from:{en:'Attack From Here',zh:'从此进攻'},
+  move_from:{en:'Move From Here',zh:'从此移动'},recruit_here:{en:'Recruit Here',zh:'在此招募'},
+  recruit:{en:'Recruit',zh:'招募'},move:{en:'Move',zh:'移动'},attack:{en:'Attack',zh:'进攻'},
+  cancel:{en:'Cancel',zh:'取消'},buy:{en:'Buy',zh:'购买'},
+  infantry:{en:'Infantry',zh:'步兵'},rocketeer:{en:'Rocketeer',zh:'火箭兵'},
+  tank:{en:'Tank',zh:'坦克'},fighter:{en:'Fighter',zh:'战斗机'},missile:{en:'Missile',zh:'导弹'},
+  cost:{en:'Cost',zh:'费用'},atk:{en:'ATK',zh:'攻击'},def:{en:'DEF',zh:'防御'},
+  hp:{en:'HP',zh:'生命'},combat:{en:'Combat!',zh:'战斗!'},attacker:{en:'Attacker',zh:'进攻方'},
+  defender:{en:'Defender',zh:'防守方'},victory_msg:{en:'Victory!',zh:'胜利!'},defeat_msg:{en:'Defeat!',zh:'失败!'},
+  conquered:{en:'Territory Conquered!',zh:'领土被征服!'},repelled:{en:'Attack Repelled!',zh:'进攻被击退!'},
+  won_game:{en:'You Win!',zh:'你赢了!'},lost_game:{en:'Game Over',zh:'游戏结束'},
+  won_detail:{en:'You have conquered the world!',zh:'你征服了世界!'},
+  lost_detail:{en:'Your civilization has fallen...',zh:'你的文明已经覆灭...'},
+  play_again:{en:'Play Again',zh:'再来一局'},
+  difficulty:{en:'Difficulty',zh:'难度'},easy:{en:'Easy',zh:'简单'},normal:{en:'Normal',zh:'普通'},hard:{en:'Hard',zh:'困难'},
+  phase_done:{en:'Next Phase',zh:'下一阶段'},
+  move_to:{en:'Move To',zh:'移动到'},attack_target:{en:'Attack Target',zh:'进攻目标'},
+  select_source:{en:'Select a territory to act from',zh:'选择一个出发点'},
+  power:{en:'Power',zh:'实力'},
+  no_units:{en:'No units here',zh:'这里没有单位'},
+  must_own:{en:'You must own this territory',zh:'你必须拥有这块领土'},
+  not_enough_gold:{en:'Not enough gold!',zh:'金币不足!'},
+  no_moves:{en:'No valid moves',zh:'没有有效移动'},
+  ai_turn:{en:'AI thinking...',zh:'AI思考中...'},
+  income_received:{en:'Income received',zh:'获得收入'},
+  total:{en:'Total',zh:'总计'},
+  end_phase:{en:'End Phase',zh:'结束阶段'},
+};
+function t(key){return I18N[key]?.[LANG]||I18N[key]?.en||key;}
+function updateI18N(){document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(I18N[k])el.textContent=I18N[k][LANG];});}
+function toggleLang(){LANG=LANG==='en'?'zh':'en';localStorage.setItem('woa_lang',LANG);updateI18N();if(G.state==='menu'){renderMenu();}else{updateTopBar();renderPanel();}}
+
+// ==================== UNIT TYPES ====================
+const UNITS={
+  infantry:{id:'infantry',icon:'🎖️',atk:3,def:6,hp:10,cost:10,range:1},
+  rocketeer:{id:'rocketeer',icon:'🚀',atk:6,def:4,hp:8,cost:15,range:1},
+  tank:{id:'tank',icon:'🔥',atk:8,def:8,hp:15,cost:25,range:2},
+  fighter:{id:'fighter',icon:'✈️',atk:7,def:3,hp:6,cost:30,range:99},
+  missile:{id:'missile',icon:'🎯',atk:15,def:0,hp:1,cost:20,range:99,oneshot:true},
 };
 
-// ============================================================
-// GAME ENGINE
-// ============================================================
-let G = null; // game state
+// ==================== ERA DATA ====================
+// Territories: {id,name,en,zh,path (SVG path d),adj (adjacent ids),capitalOf (nation id or null),income}
+// Nations: {id,en,zh,color,power(1-5),startGold,territories[]}
 
-function newGame(mapKey, playerFaction, numAI) {
-  const map = MAPS[mapKey];
-  const factions = [];
-  for (let i = 0; i < numAI + 1; i++) factions.push(i);
-  // Shuffle territories and distribute
-  const tids = map.territories.map(t => t.id);
-  shuffle(tids);
-  const territoryOwners = {};
-  const territoryTroops = {};
-  tids.forEach((tid, i) => {
-    territoryOwners[tid] = factions[i % factions.length];
-    territoryTroops[tid] = 2 + Math.floor(Math.random() * 2);
+const ERAS={
+  ancient:{
+    id:'ancient',en:'Ancient',zh:'古代',icon:'🏛️',theme:'#c9a227',
+    nations:[
+      {id:'rome',en:'Rome',zh:'罗马帝国',color:'#8B0000',power:5,startGold:120},
+      {id:'persia',en:'Persia',zh:'波斯帝国',color:'#FF8C00',power:4,startGold:100},
+      {id:'han',en:'Han Dynasty',zh:'汉朝',color:'#DC143C',power:5,startGold:120},
+      {id:'egypt',en:'Egypt',zh:'埃及',color:'#DAA520',power:3,startGold:70},
+      {id:'greece',en:'Greece',zh:'希腊',color:'#4682B4',power:3,startGold:70},
+      {id:'carthage',en:'Carthage',zh:'迦太基',color:'#9370DB',power:3,startGold:65},
+      {id:'maurya',en:'Maurya',zh:'孔雀帝国',color:'#2E8B57',power:3,startGold:65},
+      {id:'scythia',en:'Scythia',zh:'斯基泰',color:'#708090',power:2,startGold:45},
+    ],
+    territories:[
+      // Western Europe
+      {id:'italia',en:'Italia',zh:'意大利',path:'M280,155 L300,145 L320,150 L330,170 L320,195 L305,200 L285,190 L275,170Z',adj:['gaul','greece','carthage_home'],capitalOf:'rome',income:5},
+      {id:'rome_gaul',en:'Cisalpine Gaul',zh:'山南高卢',path:'M255,130 L280,130 L290,145 L280,155 L260,150Z',adj:['gaul','italia'],income:3},
+      {id:'gaul',en:'Gaul',zh:'高卢',path:'M210,105 L255,100 L260,130 L255,150 L240,155 L215,145 L205,125Z',adj:['britannia','germania','rome_gaul','italia','hispania'],income:4},
+      {id:'britannia',en:'Britannia',zh:'不列颠',path:'M195,60 L220,55 L230,70 L225,90 L210,95 L195,85Z',adj:['gaul'],income:3},
+      {id:'hispania',en:'Hispania',zh:'西班牙',path:'M195,155 L240,155 L255,165 L250,190 L230,200 L200,195 L190,175Z',adj:['gaul','carthage_home'],income:3},
+      {id:'germania',en:'Germania',zh:'日耳曼尼亚',path:'M290,90 L330,85 L350,95 L345,115 L320,120 L295,115 L280,105Z',adj:['gaul','scythia1','dacia'],income:3},
+      {id:'dacia',en:'Dacia',zh:'达契亚',path:'M330,115 L355,110 L365,125 L355,140 L330,140 L320,130Z',adj:['germania','scythia1','greece'],income:2},
+      // Greece & Balkans
+      {id:'greece',en:'Greece',zh:'希腊',path:'M305,200 L320,195 L335,190 L345,200 L340,220 L320,230 L305,225Z',adj:['italia','dacia','persia1','carthage_home'],capitalOf:'greece',income:5},
+      // North Africa
+      {id:'carthage_home',en:'Carthage',zh:'迦太基',path:'M260,210 L290,205 L305,210 L310,230 L295,245 L270,245 L255,235Z',adj:['italia','hispania','greece','egypt_home','numidia'],capitalOf:'carthage',income:5},
+      {id:'numidia',en:'Numidia',zh:'努米底亚',path:'M255,245 L270,245 L280,260 L265,270 L245,265 L240,255Z',adj:['carthage_home','egypt_home'],income:2},
+      // Egypt
+      {id:'egypt_home',en:'Egypt',zh:'埃及',path:'M310,235 L340,225 L360,230 L365,250 L350,265 L325,265 L310,255Z',adj:['carthage_home','numidia','greece','persia1','nubia'],capitalOf:'egypt',income:5},
+      {id:'nubia',en:'Nubia',zh:'努比亚',path:'M325,265 L350,265 L360,280 L345,295 L325,290 L315,275Z',adj:['egypt_home','persia2'],income:2},
+      // Persia
+      {id:'persia1',en:'Mesopotamia',zh:'美索不达米亚',path:'M365,195 L390,185 L410,195 L415,215 L395,225 L370,220 L360,210Z',adj:['greece','egypt_home','persia_home','scythia1'],income:4},
+      {id:'persia_home',en:'Persia',zh:'波斯',path:'M415,175 L445,170 L470,180 L475,200 L460,215 L430,215 L415,205Z',adj:['persia1','persia2','scythia1','bactria','maurya1'],capitalOf:'persia',income:5},
+      {id:'persia2',en:'Persian Gulf',zh:'波斯湾',path:'M395,225 L430,225 L445,240 L430,260 L405,260 L390,245Z',adj:['persia_home','persia1','nubia','maurya1'],income:3},
+      // Scythia
+      {id:'scythia1',en:'Scythia',zh:'斯基泰',path:'M330,65 L380,60 L430,65 L450,85 L440,105 L410,115 L370,115 L340,110 L330,95Z',adj:['germania','dacia','persia1','persia_home','scythia2','han1'],capitalOf:'scythia',income:3},
+      {id:'scythia2',en:'Sogdiana',zh:'粟特',path:'M430,75 L470,70 L510,80 L520,100 L500,110 L460,110 L440,100Z',adj:['scythia1','bactria','han1'],income:2},
+      // Maurya (India)
+      {id:'maurya1',en:'Indus Valley',zh:'印度河谷',path:'M480,185 L510,180 L530,195 L525,215 L500,220 L480,210Z',adj:['persia_home','persia2','maurya_home'],income:3},
+      {id:'maurya_home',en:'Magadha',zh:'摩揭陀',path:'M530,185 L570,180 L590,195 L585,220 L560,225 L535,215Z',adj:['maurya1'],capitalOf:'maurya',income:5},
+      // Han Dynasty
+      {id:'han1',en:'Western Regions',zh:'西域',path:'M530,80 L580,75 L620,85 L630,105 L610,120 L570,115 L540,105Z',adj:['scythia1','scythia2','han_home'],income:3},
+      {id:'han_home',en:'Central Plains',zh:'中原',path:'M630,85 L680,80 L710,95 L705,120 L680,130 L645,125 L630,110Z',adj:['han1','han2','han3'],capitalOf:'han',income:5},
+      {id:'han2',en:'Southern Han',zh:'南方',path:'M645,130 L690,130 L710,150 L700,175 L670,180 L640,170 L630,150Z',adj:['han_home','han3'],income:4},
+      {id:'han3',en:'Northern Han',zh:'北方',path:'M660,55 L700,50 L740,60 L745,80 L720,90 L680,85 L655,75Z',adj:['han_home'],income:3},
+      // Central African neutral
+      {id:'africa1',en:'Central Africa',zh:'中非',path:'M310,295 L350,290 L370,310 L360,340 L335,350 L310,340 L300,315Z',adj:['nubia','africa2'],income:2},
+      {id:'africa2',en:'West Africa',zh:'西非',path:'M240,270 L280,265 L305,280 L300,315 L280,330 L250,325 L235,300Z',adj:['numidia','africa1'],income:2},
+    ]
+  },
+  medieval:{
+    id:'medieval',en:'Medieval',zh:'中世纪',icon:'⚔️',theme:'#8B0000',
+    nations:[
+      {id:'mongol',en:'Mongol Empire',zh:'蒙古帝国',color:'#D2691E',power:5,startGold:130},
+      {id:'byzantine',en:'Byzantine',zh:'拜占庭',color:'#4169E1',power:3,startGold:70},
+      {id:'song',en:'Song Dynasty',zh:'宋朝',color:'#DC143C',power:4,startGold:100},
+      {id:'ottoman',en:'Ottoman',zh:'奥斯曼',color:'#228B22',power:4,startGold:90},
+      {id:'france',en:'France',zh:'法兰西',color:'#4169E1',power:3,startGold:70},
+      {id:'england',en:'England',zh:'英格兰',color:'#C0C0C0',power:3,startGold:70},
+      {id:'mamluk',en:'Mamluk',zh:'马穆鲁克',color:'#DAA520',power:3,startGold:65},
+      {id:'abbasid',en:'Abbasid',zh:'阿拔斯王朝',color:'#2F4F4F',power:3,startGold:65},
+    ],
+    territories:[
+      {id:'eng_home',en:'England',zh:'英格兰',path:'M210,85 L235,80 L245,95 L240,115 L220,120 L205,108Z',adj:['scotland','france_home','ireland'],capitalOf:'england',income:5},
+      {id:'scotland',en:'Scotland',zh:'苏格兰',path:'M210,60 L235,55 L245,65 L240,80 L220,82 L210,75Z',adj:['eng_home'],income:2},
+      {id:'ireland',en:'Ireland',zh:'爱尔兰',path:'M175,90 L195,85 L200,100 L195,115 L180,112 L172,100Z',adj:['eng_home'],income:2},
+      {id:'france_home',en:'France',zh:'法兰西',path:'M230,130 L260,125 L280,135 L280,160 L265,170 L240,165 L225,150Z',adj:['eng_home','spain','italia_med','hre'],capitalOf:'france',income:5},
+      {id:'spain',en:'Spain',zh:'西班牙',path:'M205,160 L240,165 L255,175 L250,200 L230,210 L205,205 L195,185Z',adj:['france_home','morocco'],income:3},
+      {id:'hre',en:'Holy Roman Empire',zh:'神圣罗马帝国',path:'M280,105 L310,100 L325,115 L320,135 L295,140 L280,130Z',adj:['france_home','italia_med','poland'],income:4},
+      {id:'italia_med',en:'Italy',zh:'意大利',path:'M270,160 L290,150 L310,155 L315,175 L300,185 L275,180Z',adj:['france_home','hre','byz_home'],income:3},
+      {id:'poland',en:'Poland',zh:'波兰',path:'M320,85 L355,80 L375,90 L370,110 L345,115 L320,110Z',adj:['hre','rus','mongol_w'],income:3},
+      {id:'rus',en:'Kievan Rus',zh:'基辅罗斯',path:'M370,65 L420,60 L445,75 L440,95 L415,105 L380,100Z',adj:['poland','mongol_w'],income:3},
+      // Mongol
+      {id:'mongol_w',en:'Golden Horde',zh:'金帐汗国',path:'M430,55 L490,50 L530,60 L535,85 L510,95 L465,95 L440,85Z',adj:['rus','poland','mongol_home','mongol_c'],capitalOf:null,income:3},
+      {id:'mongol_home',en:'Mongolia',zh:'蒙古',path:'M580,50 L640,45 L680,55 L685,80 L660,90 L610,85 L585,75Z',adj:['mongol_w','mongol_c','song_n'],capitalOf:'mongol',income:5},
+      {id:'mongol_c',en:'Central Asia',zh:'中亚',path:'M500,90 L545,85 L575,95 L570,120 L540,125 L505,115Z',adj:['mongol_w','mongol_home','song_n','abbasid1'],income:3},
+      // Song
+      {id:'song_n',en:'Northern Song',zh:'北宋',path:'M640,80 L690,75 L720,90 L715,115 L690,125 L650,120 L635,100Z',adj:['mongol_home','mongol_c','song_home'],income:4},
+      {id:'song_home',en:'Southern Song',zh:'南宋',path:'M650,125 L700,125 L725,145 L715,175 L685,180 L650,170 L635,150Z',adj:['song_n'],capitalOf:'song',income:5},
+      // Byzantine
+      {id:'byz_home',en:'Constantinople',zh:'君士坦丁堡',path:'M335,165 L355,155 L375,165 L370,185 L350,195 L335,185Z',adj:['italia_med','ottoman1','ottoman_home'],capitalOf:'byzantine',income:5},
+      // Ottoman
+      {id:'ottoman_home',en:'Anatolia',zh:'安纳托利亚',path:'M375,170 L405,160 L425,175 L420,200 L395,210 L375,200Z',adj:['byz_home','ottoman1','abbasid1'],capitalOf:'ottoman',income:5},
+      {id:'ottoman1',en:'Levant',zh:'黎凡特',path:'M380,200 L410,195 L420,215 L405,235 L380,230 L370,215Z',adj:['byz_home','ottoman_home','mamluk_home','abbasid1'],income:3},
+      // Mamluk
+      {id:'mamluk_home',en:'Egypt',zh:'埃及',path:'M350,230 L380,225 L400,240 L395,265 L375,275 L350,265 L340,250Z',adj:['ottoman1','mamluk_s','morocco'],capitalOf:'mamluk',income:5},
+      {id:'mamluk_s',en:'Nubia',zh:'努比亚',path:'M365,275 L395,270 L410,290 L400,310 L380,315 L360,300Z',adj:['mamluk_home'],income:2},
+      // Morocco
+      {id:'morocco',en:'Morocco',zh:'摩洛哥',path:'M260,210 L300,210 L330,225 L325,250 L300,255 L265,245 L255,230Z',adj:['spain','mamluk_home'],income:2},
+      // Abbasid
+      {id:'abbasid1',en:'Mesopotamia',zh:'美索不达米亚',path:'M425,180 L460,170 L485,185 L480,210 L455,220 L430,210Z',adj:['ottoman_home','ottoman1','mongol_c','abbasid_home'],income:4},
+      {id:'abbasid_home',en:'Baghdad',zh:'巴格达',path:'M480,185 L515,180 L540,195 L535,220 L510,225 L485,215Z',adj:['abbasid1','mongol_c'],capitalOf:'abbasid',income:5},
+    ]
+  },
+  wwi:{
+    id:'wwi',en:'WWI',zh:'一战',icon:'💣',theme:'#556B2F',
+    nations:[
+      {id:'british',en:'British Empire',zh:'大英帝国',color:'#C0C0C0',power:5,startGold:120},
+      {id:'germany_ww1',en:'Germany',zh:'德国',color:'#2F4F4F',power:5,startGold:120},
+      {id:'france_ww1',en:'France',zh:'法国',color:'#4169E1',power:4,startGold:100},
+      {id:'russia_ww1',en:'Russia',zh:'俄罗斯',color:'#8B0000',power:4,startGold:100},
+      {id:'austria',en:'Austria-Hungary',zh:'奥匈帝国',color:'#DAA520',power:3,startGold:75},
+      {id:'ottoman_ww1',en:'Ottoman Empire',zh:'奥斯曼帝国',color:'#228B22',power:3,startGold:70},
+      {id:'japan_ww1',en:'Japan',zh:'日本',color:'#DC143C',power:3,startGold:70},
+      {id:'usa_ww1',en:'USA',zh:'美国',color:'#4682B4',power:4,startGold:100},
+    ],
+    territories:[
+      // UK
+      {id:'uk_home',en:'Britain',zh:'英国',path:'M215,95 L240,88 L252,100 L248,120 L230,128 L212,118Z',adj:['ireland_w','france_w','scandinavia_w'],capitalOf:'british',income:5},
+      {id:'ireland_w',en:'Ireland',zh:'爱尔兰',path:'M185,98 L205,92 L210,108 L205,122 L190,118 L182,108Z',adj:['uk_home'],income:2},
+      // France
+      {id:'france_w',en:'France',zh:'法国',path:'M235,135 L265,128 L285,140 L280,165 L260,175 L238,165Z',adj:['uk_home','spain_w','germany_w','italy_w'],capitalOf:'france_ww1',income:5},
+      {id:'spain_w',en:'Spain',zh:'西班牙',path:'M215,170 L250,170 L270,182 L265,205 L240,215 L215,205 L205,188Z',adj:['france_w'],income:2},
+      // Germany
+      {id:'germany_w',en:'Germany',zh:'德国',path:'M280,108 L310,102 L330,115 L325,138 L300,142 L280,132Z',adj:['uk_home','france_w','austria_w','russia_w1','scandinavia_w'],capitalOf:'germany_ww1',income:5},
+      {id:'scandinavia_w',en:'Scandinavia',zh:'斯堪的纳维亚',path:'M285,55 L320,50 L345,60 L340,85 L315,95 L285,90 L275,72Z',adj:['uk_home','germany_w','russia_w1'],income:3},
+      // Austria-Hungary
+      {id:'austria_w',en:'Austria-Hungary',zh:'奥匈帝国',path:'M310,135 L340,128 L360,140 L355,165 L330,170 L310,160Z',adj:['germany_w','italy_w','russia_w1','ottoman_w1','serbia_w'],capitalOf:'austria',income:4},
+      {id:'serbia_w',en:'Serbia',zh:'塞尔维亚',path:'M330,170 L350,168 L365,180 L355,195 L335,195 L320,185Z',adj:['austria_w','ottoman_w1'],income:2},
+      // Italy
+      {id:'italy_w',en:'Italy',zh:'意大利',path:'M278,155 L298,148 L320,155 L325,178 L310,195 L288,190 L275,175Z',adj:['france_w','austria_w'],income:3},
+      // Russia
+      {id:'russia_w1',en:'Western Russia',zh:'俄罗斯西部',path:'M360,80 L420,72 L470,80 L475,110 L450,120 L400,118 L370,110Z',adj:['germany_w','scandinavia_w','austria_w','russia_w2'],income:4},
+      {id:'russia_w2',en:'Eastern Russia',zh:'俄罗斯东部',path:'M470,65 L550,58 L620,65 L625,95 L590,105 L530,105 L475,100Z',adj:['russia_w1','russia_east'],capitalOf:'russia_ww1',income:4},
+      {id:'russia_east',en:'Siberia',zh:'西伯利亚',path:'M620,50 L720,45 L780,55 L780,80 L730,90 L660,85 L620,75Z',adj:['russia_w2'],income:2},
+      // Ottoman
+      {id:'ottoman_w1',en:'Turkey',zh:'土耳其',path:'M365,175 L395,168 L420,180 L415,205 L390,215 L365,205Z',adj:['austria_w','serbia_w','ottoman_w2'],capitalOf:'ottoman_ww1',income:4},
+      {id:'ottoman_w2',en:'Middle East',zh:'中东',path:'M400,200 L440,195 L465,210 L460,240 L435,250 L405,240Z',adj:['ottoman_w1','caucasus_w'],income:3},
+      {id:'caucasus_w',en:'Caucasus',zh:'高加索',path:'M430,155 L460,148 L485,160 L480,180 L455,190 L430,180Z',adj:['russia_w1','russia_w2','ottoman_w1','ottoman_w2'],income:2},
+      // Africa
+      {id:'n_africa_w',en:'North Africa',zh:'北非',path:'M270,215 L340,215 L400,225 L395,255 L340,265 L280,260 L260,240Z',adj:['spain_w','ottoman_w1'],income:2},
+      // USA
+      {id:'usa_east',en:'Eastern USA',zh:'美国东部',path:'M80,135 L115,128 L140,140 L138,165 L115,175 L85,168Z',adj:['usa_west','caribbean_w'],capitalOf:'usa_ww1',income:5},
+      {id:'usa_west',en:'Western USA',zh:'美国西部',path:'M55,110 L85,105 L95,130 L90,155 L70,155 L50,140Z',adj:['usa_east'],income:3},
+      {id:'caribbean_w',en:'Caribbean',zh:'加勒比',path:'M115,180 L140,178 L155,192 L148,210 L125,212 L110,200Z',adj:['usa_east'],income:2},
+      // Japan
+      {id:'japan_home',en:'Japan',zh:'日本',path:'M760,120 L778,115 L790,128 L785,150 L770,155 L758,142Z',adj:['korea_w'],capitalOf:'japan_ww1',income:5},
+      {id:'korea_w',en:'Korea',zh:'朝鲜',path:'M730,115 L755,112 L762,130 L755,148 L735,145 L725,130Z',adj:['japan_home','china_w'],income:2},
+      {id:'china_w',en:'China',zh:'中国',path:'M680,105 L730,100 L745,118 L735,150 L710,158 L680,150 L665,130Z',adj:['korea_w','russia_east'],income:3},
+      // India
+      {id:'india_w',en:'India',zh:'印度',path:'M540,185 L575,178 L600,195 L595,225 L570,235 L540,225 L530,205Z',adj:['ottoman_w2'],income:3},
+      // Australia
+      {id:'aus_w',en:'Australia',zh:'澳大利亚',path:'M710,290 L770,285 L800,300 L795,330 L765,340 L720,335 L705,315Z',adj:[],income:2},
+    ]
+  },
+  wwii:{
+    id:'wwii',en:'WWII',zh:'二战',icon:'✈️',theme:'#708090',
+    nations:[
+      {id:'germany',en:'Germany',zh:'德国',color:'#555555',power:5,startGold:130},
+      {id:'ussr',en:'USSR',zh:'苏联',color:'#8B0000',power:5,startGold:120},
+      {id:'usa',en:'USA',zh:'美国',color:'#4682B4',power:5,startGold:130},
+      {id:'uk',en:'UK',zh:'英国',color:'#C0C0C0',power:4,startGold:100},
+      {id:'japan',en:'Japan',zh:'日本',color:'#DC143C',power:4,startGold:100},
+      {id:'italy',en:'Italy',zh:'意大利',color:'#228B22',power:3,startGold:75},
+      {id:'china_ww2',en:'China',zh:'中国',color:'#FF8C00',power:3,startGold:70},
+      {id:'france_ww2',en:'France',zh:'法国',color:'#4169E1',power:3,startGold:70},
+    ],
+    territories:[
+      // Western Europe
+      {id:'uk_home',en:'Britain',zh:'英国',path:'M220,100 L245,92 L258,105 L252,128 L235,135 L218,122Z',adj:['france_ww2_home','norway_ww2','ireland_ww2'],capitalOf:'uk',income:5},
+      {id:'ireland_ww2',en:'Ireland',zh:'爱尔兰',path:'M190,102 L212,96 L218,112 L210,128 L195,124 L185,112Z',adj:['uk_home'],income:2},
+      {id:'france_ww2_home',en:'France',zh:'法国',path:'M240,140 L270,132 L290,145 L285,172 L265,182 L242,170Z',adj:['uk_home','spain_ww2','germany_home','italy_ww2_home'],capitalOf:'france_ww2',income:5},
+      {id:'spain_ww2',en:'Spain',zh:'西班牙',path:'M220,178 L255,178 L275,192 L268,218 L245,225 L220,215 L210,198Z',adj:['france_ww2_home','n_africa_ww2'],income:2},
+      // Germany
+      {id:'germany_home',en:'Germany',zh:'德国',path:'M290,108 L320,100 L342,115 L338,142 L312,148 L290,135Z',adj:['france_ww2_home','norway_ww2','ussr_w','italy_ww2_home','poland_ww2'],capitalOf:'germany',income:5},
+      {id:'norway_ww2',en:'Scandinavia',zh:'斯堪的纳维亚',path:'M295,58 L335,52 L358,65 L352,90 L328,100 L298,92 L288,75Z',adj:['uk_home','germany_home','ussr_w'],income:3},
+      {id:'poland_ww2',en:'Poland',zh:'波兰',path:'M342,100 L375,95 L395,108 L390,130 L365,135 L342,125Z',adj:['germany_home','ussr_w','balkans_ww2'],income:3},
+      // Italy
+      {id:'italy_ww2_home',en:'Italy',zh:'意大利',path:'M285,158 L308,150 L328,160 L332,185 L315,200 L290,195 L280,178Z',adj:['france_ff2_home','germany_home','balkans_ww2','n_africa_ww2'],capitalOf:'italy',income:4},
+      {id:'balkans_ww2',en:'Balkans',zh:'巴尔干',path:'M338,148 L365,142 L385,155 L378,178 L355,185 L335,175Z',adj:['germany_home','poland_ww2','italy_ww2_home','turkey_ww2'],income:2},
+      // USSR
+      {id:'ussr_w',en:'Western Russia',zh:'苏联西部',path:'M395,78 L450,70 L500,78 L505,108 L478,118 L430,115 L400,108Z',adj:['germany_home','norway_ww2','poland_ww2','ussr_e','turkey_ww2'],income:4},
+      {id:'ussr_e',en:'Eastern Russia',zh:'苏联东部',path:'M500,62 L580,55 L650,62 L655,95 L620,108 L560,108 L505,98Z',adj:['ussr_w','siberia_ww2'],capitalOf:'ussr',income:4},
+      {id:'siberia_ww2',en:'Siberia',zh:'西伯利亚',path:'M650,48 L740,42 L800,52 L800,82 L750,92 L680,88 L650,78Z',adj:['ussr_e','manchuria_ww2'],income:2},
+      // Turkey & Middle East
+      {id:'turkey_ww2',en:'Turkey',zh:'土耳其',path:'M388,172 L420,165 L448,178 L442,205 L418,215 L390,205Z',adj:['balkans_ww2','ussr_w','mideast_ww2'],income:3},
+      {id:'mideast_ww2',en:'Middle East',zh:'中东',path:'M430,205 L470,198 L500,215 L495,245 L468,255 L438,245Z',adj:['turkey_ww2','india_ww2','n_africa_ww2'],income:3},
+      // North Africa
+      {id:'n_africa_ww2',en:'North Africa',zh:'北非',path:'M270,225 L345,225 L420,235 L415,268 L350,278 L280,272 L258,250Z',adj:['spain_ww2','italy_ww2_home','mideast_ww2'],income:2},
+      // India
+      {id:'india_ww2',en:'India',zh:'印度',path:'M535,198 L575,190 L605,208 L598,240 L572,252 L540,242 L528,220Z',adj:['mideast_ww2','se_asia_ww2'],income:3},
+      // USA
+      {id:'usa_east_ww2',en:'Eastern USA',zh:'美国东部',path:'M80,140 L118,132 L145,145 L142,172 L118,182 L82,175Z',adj:['usa_west_ww2','caribbean_ww2','canada_ww2'],capitalOf:'usa',income:5},
+      {id:'usa_west_ww2',en:'Western USA',zh:'美国西部',path:'M52,115 L85,108 L98,135 L92,162 L72,162 L48,148Z',adj:['usa_east_ww2','pacific_ww2'],income:4},
+      {id:'canada_ww2',en:'Canada',zh:'加拿大',path:'M65,70 L130,65 L165,78 L160,105 L120,112 L70,108 L55,90Z',adj:['usa_east_ww2','usa_west_ww2'],income:3},
+      {id:'caribbean_ww2',en:'Caribbean',zh:'加勒比',path:'M120,188 L148,185 L165,200 L158,220 L135,222 L118,210Z',adj:['usa_east_ww2'],income:2},
+      {id:'pacific_ww2',en:'Pacific Islands',zh:'太平洋岛屿',path:'M30,230 L60,225 L80,240 L75,260 L50,265 L30,252Z',adj:['usa_west_ww2'],income:2},
+      // Japan
+      {id:'japan_home_ww2',en:'Japan',zh:'日本',path:'M770,118 L790,112 L802,128 L798,152 L782,158 L768,142Z',adj:['manchuria_ww2','korea_ww2'],capitalOf:'japan',income:5},
+      {id:'manchuria_ww2',en:'Manchuria',zh:'满洲',path:'M720,82 L755,78 L770,95 L762,115 L740,118 L715,108Z',adj:['japan_home_ww2','korea_ww2','siberia_ww2','china_home_ww2'],income:3},
+      {id:'korea_ww2',en:'Korea',zh:'朝鲜',path:'M738,112 L760,108 L770,125 L762,148 L742,145 L732,128Z',adj:['japan_home_ww2','manchuria_ww2','china_home_ww2'],income:2},
+      // China
+      {id:'china_home_ww2',en:'China',zh:'中国',path:'M680,108 L725,102 L745,120 L738,155 L712,168 L682,158 L668,135Z',adj:['manchuria_ww2','korea_ww2','se_asia_ww2','siberia_ww2'],capitalOf:'china_ww2',income:4},
+      {id:'se_asia_ww2',en:'Southeast Asia',zh:'东南亚',path:'M680,168 L720,162 L745,180 L738,210 L712,218 L682,208 L668,188Z',adj:['china_home_ww2','india_ww2'],income:2},
+      // Australia
+      {id:'aus_ww2',en:'Australia',zh:'澳大利亚',path:'M710,295 L775,288 L808,305 L802,338 L770,350 L718,342 L702,320Z',adj:['se_asia_ww2'],income:3},
+    ]
+  },
+  modern:{
+    id:'modern',en:'Modern',zh:'现代',icon:'🌍',theme:'#3282b8',
+    nations:[
+      {id:'usa_mod',en:'USA',zh:'美国',color:'#4682B4',power:5,startGold:140},
+      {id:'china_mod',en:'China',zh:'中国',color:'#DC143C',power:5,startGold:130},
+      {id:'russia_mod',en:'Russia',zh:'俄罗斯',color:'#8B0000',power:4,startGold:100},
+      {id:'eu',en:'EU',zh:'欧盟',color:'#4169E1',power:4,startGold:100},
+      {id:'india_mod',en:'India',zh:'印度',color:'#FF8C00',power:4,startGold:90},
+      {id:'japan_mod',en:'Japan',zh:'日本',color:'#DC143C',power:3,startGold:80},
+      {id:'brazil_mod',en:'Brazil',zh:'巴西',color:'#228B22',power:3,startGold:70},
+      {id:'me',en:'Middle East',zh:'中东',color:'#DAA520',power:3,startGold:80},
+    ],
+    territories:[
+      // USA
+      {id:'usa_e_mod',en:'Eastern USA',zh:'美国东部',path:'M82,142 L120,135 L148,148 L145,175 L120,185 L85,178Z',adj:['usa_w_mod','caribbean_mod','canada_mod'],capitalOf:'usa_mod',income:5},
+      {id:'usa_w_mod',en:'Western USA',zh:'美国西部',path:'M52,118 L88,110 L100,138 L95,165 L75,168 L50,152Z',adj:['usa_e_mod','pacific_mod','mexico_mod'],income:4},
+      {id:'canada_mod',en:'Canada',zh:'加拿大',path:'M65,72 L135,65 L168,80 L162,108 L122,115 L72,110 L55,92Z',adj:['usa_e_mod','usa_w_mod'],income:3},
+      {id:'mexico_mod',en:'Mexico',zh:'墨西哥',path:'M60,178 L95,170 L108,188 L100,210 L78,215 L58,200Z',adj:['usa_w_mod','caribbean_mod'],income:2},
+      {id:'caribbean_mod',en:'Caribbean',zh:'加勒比',path:'M120,190 L152,188 L168,205 L160,225 L138,228 L120,215Z',adj:['usa_e_mod','mexico_mod','colombia_mod'],income:2},
+      // South America
+      {id:'colombia_mod',en:'Colombia',zh:'哥伦比亚',path:'M130,232 L160,228 L175,245 L168,268 L145,275 L128,260Z',adj:['caribbean_mod','brazil_home_mod'],income:2},
+      {id:'brazil_home_mod',en:'Brazil',zh:'巴西',path:'M145,278 L195,270 L225,290 L218,330 L190,345 L155,338 L138,312Z',adj:['colombia_mod','argentina_mod'],capitalOf:'brazil_mod',income:5},
+      {id:'argentina_mod',en:'Argentina',zh:'阿根廷',path:'M148,345 L190,345 L200,375 L188,405 L162,410 L145,390Z',adj:['brazil_home_mod'],income:3},
+      {id:'pacific_mod',en:'Pacific',zh:'太平洋',path:'M28,235 L62,228 L82,245 L75,268 L52,272 L30,258Z',adj:['usa_w_mod'],income:2},
+      // Europe (EU)
+      {id:'eu_west',en:'Western Europe',zh:'西欧',path:'M242,142 L272,135 L292,148 L288,175 L268,185 L245,172Z',adj:['uk_mod','eu_east','spain_mod'],capitalOf:'eu',income:5},
+      {id:'uk_mod',en:'UK',zh:'英国',path:'M222,100 L248,92 L260,108 L254,130 L238,138 L220,125Z',adj:['eu_west','scand_mod'],income:4},
+      {id:'scand_mod',en:'Scandinavia',zh:'北欧',path:'M260,58 L298,52 L322,65 L318,92 L295,102 L265,95 L252,78Z',adj:['uk_mod','eu_east','russia_mod_w'],income:3},
+      {id:'eu_east',en:'Eastern Europe',zh:'东欧',path:'M295,108 L328,100 L350,115 L345,140 L320,145 L298,135Z',adj:['eu_west','scand_mod','turkey_mod','russia_mod_w'],income:3},
+      {id:'spain_mod',en:'Spain',zh:'西班牙',path:'M220,182 L258,180 L278,195 L272,220 L248,228 L222,218 L212,200Z',adj:['eu_west','n_africa_mod'],income:3},
+      // Russia
+      {id:'russia_mod_w',en:'Western Russia',zh:'俄罗斯西部',path:'M355,75 L418,68 L468,78 L472,110 L445,120 L400,118 L358,108Z',adj:['scand_mod','eu_east','turkey_mod','russia_mod_e'],capitalOf:'russia_mod',income:4},
+      {id:'russia_mod_e',en:'Eastern Russia',zh:'俄罗斯东部',path:'M470,60 L555,52 L630,60 L635,95 L600,108 L540,108 L475,98Z',adj:['russia_mod_w','siberia_mod'],income:4},
+      {id:'siberia_mod',en:'Siberia',zh:'西伯利亚',path:'M630,48 L730,42 L800,52 L800,85 L750,95 L680,90 L635,78Z',adj:['russia_mod_e'],income:2},
+      // Middle East
+      {id:'turkey_mod',en:'Turkey',zh:'土耳其',path:'M358,155 L395,148 L425,162 L420,190 L395,200 L360,192Z',adj:['eu_east','russia_mod_w','me_home','n_africa_mod'],income:3},
+      {id:'me_home',en:'Gulf States',zh:'海湾国家',path:'M425,178 L465,170 L498,188 L492,218 L465,228 L435,218Z',adj:['turkey_mod','india_home_mod'],capitalOf:'me',income:5},
+      {id:'n_africa_mod',en:'North Africa',zh:'北非',path:'M272,228 L350,225 L415,235 L410,270 L348,280 L280,275 L262,255Z',adj:['spain_mod','turkey_mod'],income:2},
+      // India
+      {id:'india_home_mod',en:'India',zh:'印度',path:'M530,198 L575,190 L608,210 L600,245 L575,258 L540,248 L525,225Z',adj:['me_home','se_asia_mod'],capitalOf:'india_mod',income:5},
+      // China
+      {id:'china_home_mod',en:'China',zh:'中国',path:'M680,105 L735,98 L758,118 L750,158 L722,172 L690,162 L672,138Z',adj:['siberia_mod','korea_mod','se_asia_mod'],capitalOf:'china_mod',income:5},
+      {id:'se_asia_mod',en:'Southeast Asia',zh:'东南亚',path:'M685,175 L728,168 L755,188 L748,222 L722,232 L688,220 L672,198Z',adj:['china_home_mod','india_home_mod'],income:3},
+      // Japan
+      {id:'japan_home_mod',en:'Japan',zh:'日本',path:'M778,118 L798,112 L810,130 L805,155 L790,162 L776,145Z',adj:['korea_mod'],capitalOf:'japan_mod',income:5},
+      {id:'korea_mod',en:'Korea',zh:'朝鲜半岛',path:'M745,112 L768,108 L778,128 L770,152 L750,148 L740,130Z',adj:['japan_home_mod','china_home_mod'],income:3},
+      // Africa
+      {id:'sub_africa_mod',en:'Sub-Saharan Africa',zh:'撒哈拉以南非洲',path:'M340,285 L400,282 L440,305 L435,350 L400,375 L355,370 L335,340 L330,310Z',adj:['n_africa_mod'],income:2},
+      // Australia
+      {id:'aus_mod',en:'Australia',zh:'澳大利亚',path:'M718,298 L782,290 L815,308 L808,342 L778,355 L725,348 L708,325Z',adj:['se_asia_mod'],income:3},
+    ]
+  },
+};
+
+// Assign territory ownership based on nations
+function initEraData(era){
+  const terrMap={};
+  era.territories.forEach(t=>{
+    terrMap[t.id]={...t,owner:null,units:{infantry:0,rocketeer:0,tank:0,fighter:0,missile:0}};
   });
-
-  const players = [];
-  players.push({id:0, name:'Simon', color:COLORS[playerFaction], colorName:COLOR_NAMES[playerFaction], isHuman:true, alive:true});
-  let aiIdx = 0;
-  let ci = 0;
-  for (let i = 1; i <= numAI; i++) {
-    ci = playerFaction;
-    while (ci === playerFaction) ci = (ci + 1) % COLORS.length;
-    players.push({id:i, name:AI_NAMES[aiIdx], color:COLORS[ci], colorName:COLOR_NAMES[ci], isHuman:false, alive:true});
-    aiIdx++;
-    playerFaction = ci; // avoid reuse
-  }
-
-  G = {
-    mapKey,
-    map,
-    players,
-    territories: tids.map(id => ({
-      id,
-      owner: territoryOwners[id],
-      troops: territoryTroops[id]
-    })).reduce((o,t) => { o[t.id] = t; return o; }, {}),
-    adj: buildAdj(map),
-    currentPlayer: 0,
-    phase: 'deploy',
-    turn: 1,
-    deployRemaining: 0,
-    selected: null,
-    attackFrom: null,
-    fortifyFrom: null,
-    eliminated: [],
-    log: []
-  };
-  G.deployRemaining = calcDeploy(G.currentPlayer);
-  saveGame();
-}
-
-function buildAdj(map) {
-  const adj = {};
-  map.territories.forEach(t => adj[t.id] = []);
-  map.adjacencies.forEach(([a,b]) => {
-    if (!adj[a].includes(b)) adj[a].push(b);
-    if (!adj[b].includes(a)) adj[b].push(a);
+  era.nations.forEach(n=>{
+    const nTerrs=era.territories.filter(t=>t.capitalOf===n.id);
+    // Also assign nearby territories proportional to power
+    const extraCount=n.power-1;
+    const adjTerrs=era.territories.filter(t=>!t.capitalOf&&!terrMap[t.id].owner);
+    // Simple: assign by adjacency to capital
+    let assigned=0;
+    for(const t of adjTerrs){
+      if(assigned>=extraCount)break;
+      if(t.adj.some(a=>nTerrs.some(nt=>nt.id===a))){
+        terrMap[t.id].owner=n.id;
+        assigned++;
+      }
+    }
+    nTerrs.forEach(t=>{terrMap[t.id].owner=n.id;});
   });
-  return adj;
+  return terrMap;
 }
 
-function calcDeploy(pid) {
-  let count = 0;
-  Object.values(G.territories).forEach(t => { if (t.owner === pid) count++; });
-  return Math.max(3, Math.floor(count / 3));
-}
+// ==================== GAME STATE ====================
+let G={
+  state:'menu', // menu,playing,over
+  era:null,
+  playerNation:null,
+  aiNations:[], // [{nationId,difficulty:'easy'|'normal'|'hard'}]
+  turn:1,
+  phase:'income', // income,recruit,move,attack
+  territories:{},
+  nations:{}, // nationId -> {gold,alive}
+  selectedTerritory:null,
+  actionMode:null, // 'move','attack','recruit'
+  sourceTerritory:null,
+  lang:LANG,
+};
 
-function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
-
-function getAdjacent(tid) { return G.adj[tid] || []; }
-
-function ownerTerritories(pid) { return Object.values(G.territories).filter(t => t.owner === pid); }
-
-function isAdjacent(a, b) { return (G.adj[a] || []).includes(b); }
-
-function rollDice(n) { const d = []; for (let i = 0; i < n; i++) d.push(Math.floor(Math.random() * 6) + 1); d.sort((a,b) => b - a); return d; }
-
-function checkElimination() {
-  G.players.forEach((p, i) => {
-    if (p.alive && ownerTerritories(i).length === 0) {
-      p.alive = false;
-      G.eliminated.push(i);
-      addLog(p.name + ' has been eliminated!');
-    }
+// ==================== MENU ====================
+function renderMenu(){
+  const eraGrid=document.getElementById('era-grid');
+  eraGrid.innerHTML='';
+  Object.values(ERAS).forEach(era=>{
+    const btn=document.createElement('button');
+    btn.className='era-btn'+(G.era?.id===era.id?' selected':'');
+    btn.innerHTML=`<span class="era-icon">${era.icon}</span>${era[LANG==='zh'?'zh':'en']}`;
+    btn.onclick=()=>selectEra(era.id);
+    eraGrid.appendChild(btn);
   });
-}
-
-function checkWin() {
-  const alive = G.players.filter(p => p.alive);
-  if (alive.length === 1) return alive[0].id;
-  return -1;
-}
-
-function addLog(msg) { G.log.push(msg); if (G.log.length > 50) G.log.shift(); }
-
-// ============================================================
-// SAVE / LOAD
-// ============================================================
-function saveGame() {
-  try {
-    const data = {
-      mapKey: G.mapKey,
-      players: G.players,
-      territories: G.territories,
-      currentPlayer: G.currentPlayer,
-      phase: G.phase,
-      turn: G.turn,
-      deployRemaining: G.deployRemaining,
-      eliminated: G.eliminated,
-      log: G.log
-    };
-    localStorage.setItem('simon_war_save', JSON.stringify(data));
-  } catch(e) {}
-}
-
-function loadGame() {
-  try {
-    const raw = localStorage.getItem('simon_war_save');
-    if (!raw) return false;
-    const data = JSON.parse(raw);
-    const map = MAPS[data.mapKey];
-    if (!map) return false;
-    G = {
-      mapKey: data.mapKey,
-      map,
-      players: data.players,
-      territories: data.territories,
-      adj: buildAdj(map),
-      currentPlayer: data.currentPlayer,
-      phase: data.phase,
-      turn: data.turn,
-      deployRemaining: data.deployRemaining,
-      selected: null,
-      attackFrom: null,
-      fortifyFrom: null,
-      eliminated: data.eliminated || [],
-      log: data.log || []
-    };
-    return true;
-  } catch(e) { return false; }
-}
-
-function hasSave() { return !!localStorage.getItem('simon_war_save'); }
-
-// ============================================================
-// RENDERING
-// ============================================================
-function renderMap() {
-  const svg = document.getElementById('game-map');
-  svg.setAttribute('viewBox', G.map.viewBox);
-  let html = '';
-  // Territory polygons
-  G.map.territories.forEach(t => {
-    const ter = G.territories[t.id];
-    const p = G.players[ter.owner];
-    const opacity = ter.troops > 0 ? 0.7 : 0.3;
-    let cls = 'territory';
-    if (G.selected === t.id) cls += ' selected';
-    if (G.phase === 'attack' && G.attackFrom && isAdjacent(G.attackFrom, t.id) && ter.owner !== G.currentPlayer) cls += ' valid-target';
-    if (G.phase === 'fortify' && G.fortifyFrom && isAdjacent(G.fortifyFrom, t.id) && ter.owner === G.currentPlayer) cls += ' valid-target';
-    html += `<path id="t_${t.id}" class="${cls}" d="${t.path}" fill="${p.color}" fill-opacity="${opacity}" data-id="${t.id}" onclick="onTerrClick('${t.id}')"/>`;
-  });
-  // Troop labels
-  G.map.territories.forEach(t => {
-    const ter = G.territories[t.id];
-    html += `<rect x="${t.cx - 14}" y="${t.cy - 10}" width="28" height="20" class="troop-label-bg"/>`;
-    html += `<text x="${t.cx}" y="${t.cy + 5}" class="troop-label" font-size="12">${ter.troops > 0 ? '⚔️' + ter.troops : ''}</text>`;
-    html += `<text x="${t.cx}" y="${t.cy - 15}" class="name-label">${t.name}</text>`;
-  });
-  svg.innerHTML = html;
-}
-
-function renderPlayerBar() {
-  const bar = document.getElementById('player-bar');
-  bar.innerHTML = G.players.map((p, i) => {
-    const ter = ownerTerritories(i).length;
-    const cls = 'pbadge' + (i === G.currentPlayer ? ' active' : '') + (!p.alive ? ' eliminated' : '');
-    return `<div class="${cls}" style="background:${p.color}30;color:${p.color};">${p.isHuman ? '👤' : '🤖'} ${p.name} (${ter})</div>`;
-  }).join('');
-}
-
-function renderTurnInfo() {
-  const info = document.getElementById('turn-info');
-  const p = G.players[G.currentPlayer];
-  const phaseNames = {deploy:'🎯 Deploy', attack:'⚔️ Attack', fortify:'🔀 Fortify'};
-  info.innerHTML = `Turn ${G.turn} • <span style="color:${p.color}">${p.name}</span> • ${phaseNames[G.phase] || G.phase}`;
-}
-
-function renderActions() {
-  const txt = document.getElementById('action-text');
-  const btns = document.getElementById('action-buttons');
-  let text = '';
-  let buttons = '';
-
-  if (!G.players[G.currentPlayer].isHuman) {
-    text = `🤖 ${G.players[G.currentPlayer].name} is thinking...`;
-    buttons = '';
-  } else if (G.phase === 'deploy') {
-    text = `🎯 Deploy phase: Place <b>${G.deployRemaining}</b> troops on your territories. Click a territory to deploy 1 troop.`;
-    buttons = `<button class="act-btn deploy" onclick="deployAll()">Deploy All</button>`;
-    if (G.deployRemaining <= 0) {
-      text = `🎯 Deploy complete! Click "Attack Phase" to continue.`;
-      buttons = `<button class="act-btn attack" onclick="goPhase('attack')">⚔️ Attack Phase</button>`;
-    }
-  } else if (G.phase === 'attack') {
-    if (!G.attackFrom) {
-      text = `⚔️ Attack phase: Click one of YOUR territories to attack FROM.`;
-    } else {
-      const from = G.territories[G.attackFrom];
-      text = `⚔️ Attacking from <b>${getTerrName(G.attackFrom)}</b> (${from.troops} troops). Click a <span style="color:#ffd700">highlighted</span> enemy territory to attack, or pick a different source.`;
-    }
-    buttons = `<button class="act-btn fortify" onclick="goPhase('fortify')" ${G.attackFrom ? '' : ''}>🔀 Fortify Phase</button>`;
-    buttons += `<button class="act-btn neutral" onclick="goPhase('fortify')">Skip Attack</button>`;
-  } else if (G.phase === 'fortify') {
-    if (!G.fortifyFrom) {
-      text = `🔀 Fortify phase: Click one of YOUR territories to move troops FROM.`;
-    } else {
-      const from = G.territories[G.fortifyFrom];
-      text = `🔀 Moving from <b>${getTerrName(G.fortifyFrom)}</b> (${from.troops} troops). Click a connected territory to move 1 troop there.`;
-    }
-    buttons = `<button class="act-btn end" onclick="endTurn()">End Turn</button>`;
-    buttons += `<button class="act-btn neutral" onclick="cancelFortify()">Cancel</button>`;
+  if(G.era){
+    document.getElementById('nation-select').style.display='';
+    renderNations();
+  }else{
+    document.getElementById('nation-select').style.display='none';
+    document.getElementById('ai-select').style.display='none';
   }
-
-  txt.innerHTML = text;
-  btns.innerHTML = buttons;
+  updateI18N();
 }
 
-function getTerrName(tid) {
-  const t = G.map.territories.find(t => t.id === tid);
-  return t ? t.name : tid;
+function selectEra(eraId){
+  G.era=ERAS[eraId];
+  G.playerNation=null;
+  G.aiNations=[];
+  renderMenu();
 }
 
-function renderAll() {
-  renderMap();
-  renderPlayerBar();
-  renderTurnInfo();
-  renderActions();
-}
-
-// ============================================================
-// USER ACTIONS
-// ============================================================
-function onTerrClick(tid) {
-  if (!G.players[G.currentPlayer].isHuman) return;
-  const ter = G.territories[tid];
-
-  if (G.phase === 'deploy') {
-    if (ter.owner !== G.currentPlayer || G.deployRemaining <= 0) return;
-    ter.troops++;
-    G.deployRemaining--;
-    saveGame();
-    renderAll();
-  } else if (G.phase === 'attack') {
-    if (!G.attackFrom) {
-      if (ter.owner === G.currentPlayer && ter.troops > 1) {
-        G.attackFrom = tid;
-        G.selected = tid;
-        renderAll();
-      }
-    } else {
-      if (tid === G.attackFrom) {
-        G.attackFrom = null;
-        G.selected = null;
-        renderAll();
-        return;
-      }
-      if (ter.owner === G.currentPlayer && ter.troops > 1) {
-        G.attackFrom = tid;
-        G.selected = tid;
-        renderAll();
-        return;
-      }
-      if (isAdjacent(G.attackFrom, tid) && ter.owner !== G.currentPlayer) {
-        doAttack(G.attackFrom, tid);
-      }
-    }
-  } else if (G.phase === 'fortify') {
-    if (!G.fortifyFrom) {
-      if (ter.owner === G.currentPlayer && ter.troops > 1) {
-        G.fortifyFrom = tid;
-        G.selected = tid;
-        renderAll();
-      }
-    } else {
-      if (tid === G.fortifyFrom) {
-        cancelFortify();
-        return;
-      }
-      if (ter.owner === G.currentPlayer && isAdjacent(G.fortifyFrom, tid)) {
-        doFortify(G.fortifyFrom, tid);
-      }
-    }
-  }
-}
-
-function deployAll() {
-  if (G.phase !== 'deploy' || G.deployRemaining <= 0) return;
-  const mine = ownerTerritories(G.currentPlayer);
-  // Distribute to border territories first
-  const border = mine.filter(t => getAdjacent(t.id).some(a => G.territories[a].owner !== G.currentPlayer));
-  const targets = border.length > 0 ? border : mine;
-  while (G.deployRemaining > 0) {
-    const t = targets[Math.floor(Math.random() * targets.length)];
-    G.territories[t.id].troops++;
-    G.deployRemaining--;
-  }
-  saveGame();
-  renderAll();
-}
-
-function goPhase(phase) {
-  G.phase = phase;
-  G.selected = null;
-  G.attackFrom = null;
-  G.fortifyFrom = null;
-  saveGame();
-  renderAll();
-}
-
-function cancelFortify() {
-  G.fortifyFrom = null;
-  G.selected = null;
-  renderAll();
-}
-
-function doAttack(fromId, toId) {
-  const from = G.territories[fromId];
-  const to = G.territories[toId];
-  if (from.troops <= 1) return;
-
-  const atkDice = Math.min(3, from.troops - 1);
-  const defDice = Math.min(2, to.troops);
-  const atkRolls = rollDice(atkDice);
-  const defRolls = rollDice(defDice);
-
-  let atkLoss = 0, defLoss = 0;
-  const pairs = Math.min(atkRolls.length, defRolls.length);
-  for (let i = 0; i < pairs; i++) {
-    if (atkRolls[i] > defRolls[i]) defLoss++;
-    else atkLoss++;
-  }
-
-  from.troops -= atkLoss;
-  to.troops -= defLoss;
-
-  let conquered = false;
-  if (to.troops <= 0) {
-    to.owner = from.owner;
-    const moveIn = Math.max(1, from.troops - 1);
-    to.troops = moveIn;
-    from.troops -= moveIn;
-    conquered = true;
-    addLog(`${G.players[G.currentPlayer].name} conquered ${getTerrName(toId)}!`);
-  } else {
-    addLog(`Attack on ${getTerrName(toId)}: lost ${atkLoss}, killed ${defLoss}`);
-  }
-
-  // Animate
-  const toEl = document.getElementById('t_' + toId);
-  if (toEl) { toEl.classList.add('attack-anim'); setTimeout(() => toEl.classList.remove('attack-anim'), 600); }
-
-  showDice(G.players[from.owner].name, G.players[to.owner]?.name || 'Defender', atkRolls, defRolls, atkLoss, defLoss, conquered, () => {
-    checkElimination();
-    G.attackFrom = null;
-    G.selected = null;
-    const winner = checkWin();
-    if (winner >= 0) {
-      showWin(winner);
-    } else {
-      saveGame();
-      renderAll();
-    }
+function renderNations(){
+  const grid=document.getElementById('nation-grid');
+  grid.innerHTML='';
+  G.era.nations.forEach(n=>{
+    const card=document.createElement('div');
+    card.className='nation-card'+(G.playerNation?.id===n.id?' selected':'');
+    const stars='★'.repeat(n.power)+'☆'.repeat(5-n.power);
+    card.innerHTML=`<div class="stars">${stars}</div><div class="nname" style="color:${n.color}">${n[LANG==='zh'?'zh':'en']}</div><div class="ndesc">${LANG==='zh'?n.en:n.zh}</div>`;
+    card.onclick=()=>selectNation(n.id);
+    grid.appendChild(card);
   });
 }
 
-function doFortify(fromId, toId) {
-  const from = G.territories[fromId];
-  const to = G.territories[toId];
-  if (from.troops > 1) {
-    const move = Math.max(1, Math.floor(from.troops / 2));
-    from.troops -= move;
-    to.troops += move;
-    addLog(`Moved ${move} troops from ${getTerrName(fromId)} to ${getTerrName(toId)}`);
-  }
-  G.fortifyFrom = null;
-  G.selected = null;
-  saveGame();
-  renderAll();
+function selectNation(nId){
+  G.playerNation=G.era.nations.find(n=>n.id===nId);
+  G.aiNations=[];
+  document.getElementById('ai-select').style.display='';
+  renderAI();
 }
 
-function endTurn() {
-  G.phase = 'deploy';
-  G.selected = null;
-  G.attackFrom = null;
-  G.fortifyFrom = null;
-  // Next alive player
-  let next = (G.currentPlayer + 1) % G.players.length;
-  let safety = 0;
-  while (!G.players[next].alive && safety < G.players.length) {
-    next = (next + 1) % G.players.length;
-    safety++;
-  }
-  if (next <= G.currentPlayer) G.turn++;
-  G.currentPlayer = next;
-  G.deployRemaining = calcDeploy(next);
-  saveGame();
-  renderAll();
-
-  if (!G.players[G.currentPlayer].isHuman) {
-    setTimeout(() => aiTurn(), 600);
-  }
-}
-
-// ============================================================
-// DICE DISPLAY
-// ============================================================
-function showDice(atkName, defName, atkRolls, defRolls, atkLoss, defLoss, conquered, callback) {
-  const dd = document.getElementById('dice-display');
-  document.getElementById('dice-title').textContent = conquered ? '🎉 Territory Conquered!' : '⚔️ Battle!';
-  document.getElementById('atk-dice').innerHTML = atkRolls.map(r => `<div class="die atk">${DICE_FACES[r-1]}</div>`).join('');
-  document.getElementById('def-dice').innerHTML = defRolls.map(r => `<div class="die def">${DICE_FACES[r-1]}</div>`).join('');
-  let resultText = conquered ? '🏰 Conquered!' : `Attacker lost ${atkLoss} • Defender lost ${defLoss}`;
-  document.getElementById('dice-result').innerHTML = resultText;
-  dd.style.display = 'block';
-
-  document.getElementById('dice-close').onclick = () => {
-    dd.style.display = 'none';
-    if (callback) callback();
-  };
-}
-
-// ============================================================
-// AI
-// ============================================================
-function aiTurn() {
-  if (!G || !G.players[G.currentPlayer].isHuman === false) {
-    // It's AI's turn
-  }
-  if (!G || G.players[G.currentPlayer].isHuman) return;
-
-  const pid = G.currentPlayer;
-  const player = G.players[pid];
-
-  // DEPLOY
-  G.phase = 'deploy';
-  G.deployRemaining = calcDeploy(pid);
-  const mine = ownerTerritories(pid);
-  const border = mine.filter(t => getAdjacent(t.id).some(a => G.territories[a].owner !== pid));
-  const deployTargets = border.length > 0 ? border : mine;
-
-  // Prioritize border territories with strongest enemy neighbors
-  deployTargets.sort((a, b) => {
-    const aThreat = getAdjacent(a.id).filter(x => G.territories[x].owner !== pid).reduce((s, x) => s + G.territories[x].troops, 0);
-    const bThreat = getAdjacent(b.id).filter(x => G.territories[x].owner !== pid).reduce((s, x) => s + G.territories[x].troops, 0);
-    return bThreat - aThreat;
-  });
-
-  let deployed = 0;
-  while (G.deployRemaining > 0) {
-    // 70% to most threatened, 30% random border
-    let target;
-    if (Math.random() < 0.7 && deployTargets.length > 0) {
-      target = deployTargets[0];
-    } else {
-      target = deployTargets[Math.floor(Math.random() * deployTargets.length)];
+function renderAI(){
+  const list=document.getElementById('ai-list');
+  list.innerHTML='';
+  G.era.nations.filter(n=>n.id!==G.playerNation.id).forEach(n=>{
+    const div=document.createElement('div');
+    div.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px;background:var(--panel);border-radius:6px;';
+    const checked=G.aiNations.find(a=>a.nationId===n.id)?'checked':'';
+    div.innerHTML=`
+      <input type="checkbox" id="ai_${n.id}" ${checked} onchange="toggleAI('${n.id}')">
+      <label for="ai_${n.id}" style="color:${n.color};cursor:pointer;flex:1;font-weight:bold">${n[LANG==='zh'?'zh':'en']}</label>
+      <select id="diff_${n.id}" onchange="setAIDiff('${n.id}',this.value)" style="background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:12px;">
+        <option value="easy">${t('easy')}</option>
+        <option value="normal">${t('normal')}</option>
+        <option value="hard">${t('hard')}</option>
+      </select>`;
+    const existing=G.aiNations.find(a=>a.nationId===n.id);
+    if(existing){
+      div.querySelector(`#diff_${n.id}`).value=existing.difficulty;
     }
-    G.territories[target.id].troops++;
-    G.deployRemaining--;
-    deployed++;
-  }
-
-  saveGame();
-  renderAll();
-
-  // ATTACK (sequential attacks with delays for visual)
-  setTimeout(() => aiAttackPhase(pid), 500);
+    list.appendChild(div);
+  });
 }
 
-function aiAttackPhase(pid) {
-  if (!G || G.currentPlayer !== pid) return;
+function toggleAI(nId){
+  const idx=G.aiNations.findIndex(a=>a.nationId===nId);
+  if(idx>=0){G.aiNations.splice(idx,1);}else{G.aiNations.push({nationId:nId,difficulty:'normal'});}
+}
 
-  const mine = ownerTerritories(pid);
-  const attackable = [];
+function setAIDiff(nId,diff){
+  const ai=G.aiNations.find(a=>a.nationId===nId);
+  if(ai)ai.difficulty=diff;
+}
 
-  mine.forEach(t => {
-    if (t.troops <= 1) return;
-    const enemies = getAdjacent(t.id).filter(a => G.territories[a].owner !== pid);
-    enemies.forEach(e => {
-      const enemy = G.territories[e];
-      // Only attack if we have advantage or it's weakly defended
-      if (t.troops > enemy.troops || (t.troops >= 3 && enemy.troops <= 2)) {
-        attackable.push({from: t.id, to: e, score: t.troops - enemy.troops + Math.random()});
+// ==================== START GAME ====================
+function startGame(){
+  if(!G.era||!G.playerNation){alert(LANG==='zh'?'请选择时代和国家':'Select era and nation');return;}
+  if(G.aiNations.length<1){alert(LANG==='zh'?'至少选择1个AI对手':'Select at least 1 AI opponent');return;}
+  
+  G.state='playing';
+  G.phase='income';
+  G.turn=1;
+  G.territories=initEraData(G.era);
+  
+  // Init nations gold
+  G.nations={};
+  G.era.nations.forEach(n=>{
+    G.nations[n.id]={gold:n.startGold,alive:true};
+    // Give starting units to owned territories
+    Object.values(G.territories).forEach(terr=>{
+      if(terr.owner===n.id){
+        const isCapital=terr.capitalOf===n.id;
+        terr.units.infantry+=isCapital?5:2+n.power;
+        if(n.power>=4)terr.units.tank+=isCapital?2:1;
+        if(n.power>=3)terr.units.rocketeer+=isCapital?2:1;
+        if(n.power>=5)terr.units.fighter+=isCapital?1:0;
       }
     });
   });
-
-  attackable.sort((a, b) => b.score - a.score);
-
-  if (attackable.length > 0 && attackable[0].score > 0) {
-    const atk = attackable[0];
-    G.attackFrom = atk.from;
-    G.selected = atk.from;
-    renderAll();
-
-    setTimeout(() => {
-      if (!G || G.currentPlayer !== pid) return;
-      // Do the attack inline for AI (no dice popup)
-      const from = G.territories[atk.from];
-      const to = G.territories[atk.to];
-      if (from.troops <= 1 || to.owner === pid) {
-        aiFinishAttack(pid);
-        return;
-      }
-
-      const atkDice = Math.min(3, from.troops - 1);
-      const defDice = Math.min(2, to.troops);
-      const atkRolls = rollDice(atkDice);
-      const defRolls = rollDice(defDice);
-
-      let atkLoss = 0, defLoss = 0;
-      const pairs = Math.min(atkRolls.length, defRolls.length);
-      for (let i = 0; i < pairs; i++) {
-        if (atkRolls[i] > defRolls[i]) defLoss++;
-        else atkLoss++;
-      }
-
-      from.troops -= atkLoss;
-      to.troops -= defLoss;
-
-      if (to.troops <= 0) {
-        to.owner = pid;
-        const moveIn = Math.max(1, from.troops - 1);
-        to.troops = moveIn;
-        from.troops -= moveIn;
-      }
-
-      // Animate
-      const toEl = document.getElementById('t_' + atk.to);
-      if (toEl) { toEl.classList.add('attack-anim'); setTimeout(() => toEl.classList.remove('attack-anim'), 600); }
-
-      checkElimination();
-      const winner = checkWin();
-      if (winner >= 0) {
-        showWin(winner);
-        return;
-      }
-
-      G.attackFrom = null;
-      G.selected = null;
-      saveGame();
-      renderAll();
-
-      // Try another attack
-      setTimeout(() => aiAttackPhase(pid), 400);
-    }, 400);
-  } else {
-    aiFinishAttack(pid);
-  }
+  
+  document.getElementById('menu-screen').style.display='none';
+  document.getElementById('game-screen').classList.add('active');
+  document.getElementById('top-bar').classList.add('active');
+  
+  renderMap();
+  updateTopBar();
+  showPhaseBanner(t('income_phase'));
+  renderPanel();
 }
 
-function aiFinishAttack(pid) {
-  if (!G || G.currentPlayer !== pid) return;
-
-  // FORTIFY
-  const mine = ownerTerritories(pid);
-  const border = mine.filter(t => getAdjacent(t.id).some(a => G.territories[a].owner !== pid));
-  const interior = mine.filter(t => !border.includes(t) && t.troops > 2);
-
-  if (interior.length > 0 && border.length > 0) {
-    // Move troops from interior to border
-    const from = interior[0];
-    // Find closest border territory
-    const borderTarget = border.sort((a, b) => {
-      return getAdjacent(from.id).includes(a.id) ? -1 : 1;
-    })[0];
-
-    if (borderTarget && isAdjacent(from.id, borderTarget.id)) {
-      const move = Math.max(1, from.troops - 1);
-      G.territories[from.id].troops -= move;
-      G.territories[borderTarget.id].troops += move;
+// ==================== MAP RENDERING ====================
+function renderMap(){
+  const svg=document.getElementById('map-svg');
+  svg.innerHTML='';
+  
+  // Background
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  bg.setAttribute('width','1000');bg.setAttribute('height','500');
+  bg.setAttribute('fill','#0a0a1a');
+  svg.appendChild(bg);
+  
+  // Water grid pattern
+  for(let x=0;x<1000;x+=50){const l=makeLine(x,0,x,500,'#111133',0.5);svg.appendChild(l);}
+  for(let y=0;y<500;y+=50){const l=makeLine(0,y,1000,y,'#111133',0.5);svg.appendChild(l);}
+  
+  // Draw territories
+  Object.values(G.territories).forEach(terr=>{
+    const nation=G.era.nations.find(n=>n.id===terr.owner);
+    const color=nation?nation.color:'#333';
+    const gradId='grad_'+terr.id;
+    
+    // Gradient
+    const defs=svg.querySelector('defs')||(()=>{const d=document.createElementNS('http://www.w3.org/2000/svg','defs');svg.insertBefore(d,svg.firstChild);return d;})();
+    const grad=document.createElementNS('http://www.w3.org/2000/svg','linearGradient');
+    grad.setAttribute('id',gradId);grad.setAttribute('x1','0%');grad.setAttribute('y1','0%');grad.setAttribute('x2','100%');grad.setAttribute('y2','100%');
+    const s1=document.createElementNS('http://www.w3.org/2000/svg','stop');s1.setAttribute('offset','0%');s1.setAttribute('stop-color',color);s1.setAttribute('stop-opacity','0.7');
+    const s2=document.createElementNS('http://www.w3.org/2000/svg','stop');s2.setAttribute('offset','100%');s2.setAttribute('stop-color',color);s2.setAttribute('stop-opacity','0.4');
+    grad.appendChild(s1);grad.appendChild(s2);defs.appendChild(grad);
+    
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',terr.path);
+    path.setAttribute('fill',`url(#${gradId})`);
+    path.setAttribute('class','territory');
+    path.setAttribute('id','terr_'+terr.id);
+    path.onclick=()=>onTerritoryClick(terr.id);
+    svg.appendChild(path);
+    
+    // Label
+    const center=getPathCenter(terr.path);
+    const label=document.createElementNS('http://www.w3.org/2000/svg','text');
+    label.setAttribute('x',center.x);label.setAttribute('y',center.y-3);
+    label.setAttribute('class','territory-label');
+    label.textContent=terr[LANG==='zh'?'zh':'en'];
+    svg.appendChild(label);
+    
+    // Unit count
+    const totalUnits=countUnits(terr);
+    if(totalUnits>0){
+      const ulabel=document.createElementNS('http://www.w3.org/2000/svg','text');
+      ulabel.setAttribute('x',center.x);ulabel.setAttribute('y',center.y+8);
+      ulabel.setAttribute('class','unit-icons');
+      ulabel.textContent=totalUnits;
+      ulabel.style.fontSize='6px';
+      ulabel.style.fill='#fff';
+      svg.appendChild(ulabel);
     }
-  }
-
-  // Also fortify: move from safe borders to threatened borders
-  const safeBorder = border.filter(t => t.troops > 3 && getAdjacent(t.id).every(a => G.territories[a].owner === pid || G.territories[a].troops < t.troops));
-  const threatBorder = border.filter(t => getAdjacent(t.id).some(a => G.territories[a].owner !== pid && G.territories[a].troops >= t.troops));
-
-  if (safeBorder.length > 0 && threatBorder.length > 0) {
-    const sb = safeBorder[0];
-    const tb = threatBorder.find(t => isAdjacent(sb.id, t.id));
-    if (tb) {
-      const move = Math.max(1, Math.floor(sb.troops / 2) - 1);
-      if (move > 0) {
-        G.territories[sb.id].troops -= move;
-        G.territories[tb.id].troops += move;
-      }
+    
+    // Capital marker
+    if(terr.capitalOf){
+      const circ=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      circ.setAttribute('cx',center.x-10);circ.setAttribute('cy',center.y-6);
+      circ.setAttribute('r',2.5);circ.setAttribute('class','capital-marker');
+      svg.appendChild(circ);
     }
-  }
-
-  // END TURN
-  endTurn();
-}
-
-// ============================================================
-// WIN
-// ============================================================
-function showWin(pid) {
-  const go = document.getElementById('game-over');
-  const p = G.players[pid];
-  document.getElementById('winner-text').textContent = p.isHuman ? '🏆 You Win! 🏆' : '💀 Game Over!';
-  document.getElementById('winner-text').style.color = p.color;
-  document.getElementById('winner-sub').textContent = p.isHuman ? `Congratulations Simon! You conquered the world in ${G.turn} turns!` : `${p.name} conquered the world. Try again!`;
-  go.style.display = 'flex';
-  localStorage.removeItem('simon_war_save');
-}
-
-// ============================================================
-// MODAL
-// ============================================================
-function showModal(title, text, btnText, callback) {
-  document.getElementById('modal-title').textContent = title;
-  document.getElementById('modal-text').textContent = text;
-  document.getElementById('modal-btn').textContent = btnText || 'OK';
-  document.getElementById('modal-overlay').classList.add('show');
-  document.getElementById('modal-btn').onclick = () => {
-    document.getElementById('modal-overlay').classList.remove('show');
-    if (callback) callback();
-  };
-}
-
-// ============================================================
-// MENU LOGIC
-// ============================================================
-let selectedMap = null;
-let selectedFaction = null;
-
-function initMenu() {
-  const grid = document.getElementById('map-grid');
-  grid.innerHTML = Object.entries(MAPS).map(([key, m]) => `
-    <div class="map-card" data-map="${key}" onclick="selectMap('${key}')">
-      <div class="emoji">${m.name.split(' ')[0]}</div>
-      <div class="name">${m.name.split(' ').slice(1).join(' ')}</div>
-    </div>
-  `).join('');
-
-  document.getElementById('start-btn').onclick = () => {
-    if (!selectedMap) return;
-    showSetup();
-  };
-
-  document.getElementById('load-btn').onclick = () => {
-    if (loadGame()) {
-      document.getElementById('menu-screen').style.display = 'none';
-      document.getElementById('game-screen').style.display = 'flex';
-      renderAll();
-      if (!G.players[G.currentPlayer].isHuman) {
-        setTimeout(() => aiTurn(), 800);
-      }
-    } else {
-      showModal('No Save', 'No saved game found. Start a new game!', 'OK');
-    }
-  };
-
-  document.getElementById('load-btn').style.display = hasSave() ? 'block' : 'none';
-
-  document.getElementById('replay-btn').onclick = () => {
-    document.getElementById('game-over').style.display = 'none';
-    document.getElementById('game-screen').style.display = 'none';
-    document.getElementById('menu-screen').style.display = 'flex';
-    selectedMap = null;
-    selectedFaction = null;
-    G = null;
-  };
-}
-
-function selectMap(key) {
-  selectedMap = key;
-  document.querySelectorAll('.map-card').forEach(c => c.classList.toggle('selected', c.dataset.map === key));
-  document.getElementById('start-btn').disabled = false;
-  document.getElementById('start-btn').textContent = 'Choose Faction →';
-}
-
-function showSetup() {
-  const map = MAPS[selectedMap];
-  document.getElementById('menu-screen').style.display = 'none';
-  document.getElementById('setup-screen').style.display = 'flex';
-
-  // Determine number of factions based on map size
-  const numFactions = Math.min(6, map.territories.length);
-  const grid = document.getElementById('faction-grid');
-  grid.innerHTML = '';
-  for (let i = 0; i < numFactions; i++) {
-    const div = document.createElement('div');
-    div.className = 'faction-card';
-    div.style.borderColor = COLORS[i];
-    div.innerHTML = `
-      <div class="color-dot" style="background:${COLORS[i]};"></div>
-      <div class="fname" style="color:${COLORS[i]};">${COLOR_NAMES[i]} Empire</div>
-      <div class="fcount">${Math.ceil(map.territories.length / numFactions)} territories</div>
-    `;
-    div.onclick = () => selectFaction(i);
-    div.dataset.faction = i;
-    grid.appendChild(div);
-  }
-
-  selectedFaction = null;
-  document.getElementById('play-btn').disabled = true;
-  document.getElementById('play-btn').textContent = 'Select a Faction';
-
-  document.getElementById('back-btn').onclick = () => {
-    document.getElementById('setup-screen').style.display = 'none';
-    document.getElementById('menu-screen').style.display = 'flex';
-  };
-
-  document.getElementById('play-btn').onclick = () => {
-    if (selectedFaction === null) return;
-    const numAI = Math.min(3, numFactions - 1);
-    newGame(selectedMap, selectedFaction, numAI);
-    document.getElementById('setup-screen').style.display = 'none';
-    document.getElementById('game-screen').style.display = 'flex';
-    renderAll();
-  };
-}
-
-function selectFaction(i) {
-  selectedFaction = i;
-  document.querySelectorAll('.faction-card').forEach(c => {
-    const fi = parseInt(c.dataset.faction);
-    c.classList.toggle('selected', fi === i);
-    if (fi === i) c.style.borderColor = COLORS[i];
   });
-  document.getElementById('play-btn').disabled = false;
-  document.getElementById('play-btn').textContent = `⚔️ Start War!`;
-  document.getElementById('play-btn').style.borderColor = COLORS[i];
+  
+  highlightValidTargets();
 }
 
-// ============================================================
-// INIT
-// ============================================================
-initMenu();
+function makeLine(x1,y1,x2,y2,color,width){
+  const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+  l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  l.setAttribute('stroke',color);l.setAttribute('stroke-width',width);
+  return l;
+}
+
+function getPathCenter(d){
+  const pts=d.match(/[\d.]+,[\d.]+/g);
+  if(!pts)return{x:500,y:250};
+  let sx=0,sy=0;
+  pts.forEach(p=>{const[x,y]=p.split(',').map(Number);sx+=x;sy+=y;});
+  return{x:sx/pts.length,y:sy/pts.length};
+}
+
+function countUnits(terr){
+  return Object.values(terr.units).reduce((s,v)=>s+v,0);
+}
+
+function getCombatPower(terr,mode){
+  let power=0;
+  for(const[uType,count]of Object.entries(terr.units)){
+    if(count>0){
+      const u=UNITS[uType];
+      power+=count*(mode==='atk'?u.atk:u.def);
+    }
+  }
+  return power;
+}
+
+function highlightValidTargets(){
+  document.querySelectorAll('.territory').forEach(el=>{
+    el.classList.remove('attack-target','move-target');
+  });
+  if(!G.sourceTerritory||!G.actionMode)return;
+  const src=G.territories[G.sourceTerritory];
+  if(!src)return;
+  
+  src.adj.forEach(adjId=>{
+    const adjTerr=G.territories[adjId];
+    if(!adjTerr)return;
+    const el=document.getElementById('terr_'+adjId);
+    if(!el)return;
+    if(G.actionMode==='attack'&&adjTerr.owner&&adjTerr.owner!==G.playerNation.id){
+      el.classList.add('attack-target');
+    }else if(G.actionMode==='move'&&adjTerr.owner===G.playerNation.id){
+      el.classList.add('move-target');
+    }
+  });
+  
+  // Fighter/missile can attack any
+  if(G.actionMode==='attack'){
+    const hasFighter=src.units.fighter>0;
+    const hasMissile=src.units.missile>0;
+    if(hasFighter||hasMissile){
+      Object.values(G.territories).forEach(t=>{
+        if(t.owner&&t.owner!==G.playerNation.id&&t.id!==G.sourceTerritory){
+          const el=document.getElementById('terr_'+t.id);
+          if(el)el.classList.add('attack-target');
+        }
+      });
+    }
+  }
+}
+
+// ==================== TERRITORY CLICK ====================
+function onTerritoryClick(terrId){
+  if(G.phase==='recruit'){
+    if(G.territories[terrId].owner===G.playerNation.id){
+      G.selectedTerritory=terrId;
+      renderPanel();
+      renderMap();
+    }
+    return;
+  }
+  
+  if(G.actionMode==='attack'){
+    if(terrId!==G.sourceTerritory&&G.territories[terrId].owner&&G.territories[terrId].owner!==G.playerNation.id){
+      performAttack(G.sourceTerritory,terrId);
+    }
+    return;
+  }
+  
+  if(G.actionMode==='move'){
+    if(terrId!==G.sourceTerritory&&G.territories[terrId].owner===G.playerNation.id){
+      performMove(G.sourceTerritory,terrId);
+    }
+    return;
+  }
+  
+  // Selection
+  G.selectedTerritory=terrId;
+  G.sourceTerritory=terrId;
+  renderPanel();
+  renderMap();
+}
+
+// ==================== TOP BAR ====================
+function updateTopBar(){
+  document.getElementById('phase-display').textContent=t(G.phase+'_phase');
+  document.getElementById('turn-display').textContent=G.turn;
+  document.getElementById('gold-display').textContent=G.nations[G.playerNation.id]?.gold||0;
+  const myTerrs=Object.values(G.territories).filter(t=>t.owner===G.playerNation.id).length;
+  const totalTerrs=Object.keys(G.territories).length;
+  document.getElementById('terr-display').textContent=`${myTerrs}/${totalTerrs}`;
+  const pct=Math.round(myTerrs/totalTerrs*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-pct').textContent=pct+'%';
+  updateI18N();
+}
+
+// ==================== PANEL ====================
+function renderPanel(){
+  const panel=document.getElementById('side-panel');
+  if(!G.selectedTerritory){
+    panel.innerHTML=`<h3>${t('select_source')}</h3>
+    <div class="mini-map-legend">${G.era.nations.filter(n=>G.nations[n.id]?.alive).map(n=>
+      `<div class="legend-item"><div class="legend-color" style="background:${n.color}"></div>${n[LANG==='zh'?'zh':'en']} (${Object.values(G.territories).filter(t=>t.owner===n.id).length})</div>`
+    ).join('')}</div>`;
+    return;
+  }
+  
+  const terr=G.territories[G.selectedTerritory];
+  const nation=G.era.nations.find(n=>n.id===terr.owner);
+  const isPlayer=terr.owner===G.playerNation.id;
+  const isEnemy=terr.owner&&terr.owner!==G.playerNation.id;
+  
+  let html=`<h3>${terr[LANG==='zh'?'zh':'en']}</h3>`;
+  html+=`<div class="panel-section">`;
+  html+=`<div style="margin-bottom:6px"><span style="color:${nation?.color||'#888'}">${nation?nation[LANG==='zh'?'zh':'en']:t('neutral')}</span>`;
+  if(terr.capitalOf)html+=` <span style="color:var(--gold)">${t('capital')}</span>`;
+  html+=`</div>`;
+  html+=`<div>${t('income')}: <span style="color:var(--gold)">${terr.income} 💰</span></div>`;
+  html+=`</div>`;
+  
+  // Units
+  html+=`<div class="panel-section"><h4>${t('units')}</h4>`;
+  const unitTypes=['infantry','rocketeer','tank','fighter','missile'];
+  let hasUnits=false;
+  unitTypes.forEach(ut=>{
+    if(terr.units[ut]>0){
+      hasUnits=true;
+      html+=`<div class="unit-row"><span>${UNITS[ut].icon} ${t(ut)} x${terr.units[ut]}</span><span style="color:var(--text2);font-size:11px">⚔️${UNITS[ut].atk} 🛡️${UNITS[ut].def}</span></div>`;
+    }
+  });
+  if(!hasUnits)html+=`<div style="color:var(--text2);font-size:12px">${t('no_units')}</div>`;
+  html+=`</div>`;
+  
+  // Actions
+  if(G.phase==='recruit'&&isPlayer){
+    html+=renderRecruitPanel(terr);
+  }
+  
+  html+=`<div class="panel-section"><h4>${t('move')}</h4><div class="action-btns">`;
+  if(isPlayer&&G.phase==='move'){
+    html+=`<button class="btn-info btn-sm" onclick="startAction('move')">${t('move_from')}</button>`;
+  }
+  if(isPlayer&&G.phase==='attack'){
+    html+=`<button class="btn-primary btn-sm" onclick="startAction('attack')">${t('attack_from')}</button>`;
+  }
+  html+=`</div></div>`;
+  
+  // Phase control
+  html+=`<div style="margin-top:12px;text-align:center;">`;
+  if(G.phase!=='income'){
+    html+=`<button class="btn-success" onclick="nextPhase()" style="width:100%">${t('end_phase')} →</button>`;
+  }
+  if(G.phase==='income'){
+    html+=`<button class="btn-success" onclick="collectIncome()" style="width:100%">💰 ${t('income_received')}</button>`;
+  }
+  if(G.phase==='attack'){
+    html+=`<button class="btn-gold" onclick="endTurn()" style="width:100%;margin-top:6px;">${t('end_turn')} ⏭️</button>`;
+  }
+  html+=`</div>`;
+  
+  panel.innerHTML=html;
+}
+
+function renderRecruitPanel(terr){
+  const gold=G.nations[G.playerNation.id]?.gold||0;
+  let html=`<div class="panel-section"><h4>${t('recruit')}</h4>`;
+  const unitTypes=['infantry','rocketeer','tank','fighter','missile'];
+  unitTypes.forEach(ut=>{
+    const u=UNITS[ut];
+    const canBuy=gold>=u.cost;
+    html+=`<div class="unit-row">
+      <span>${u.icon} ${t(ut)} <span style="color:var(--gold)">${u.cost}💰</span></span>
+      <div class="recruit-controls">
+        <button class="btn-sm" ${canBuy?'':'disabled'} onclick="recruit('${terr.id}','${ut}',-1)">-</button>
+        <span class="recruit-count" id="rec_${terr.id}_${ut}">0</span>
+        <button class="btn-sm btn-gold" ${canBuy?'':'disabled'} onclick="recruit('${terr.id}','${ut}',1)">+</button>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+// ==================== ACTIONS ====================
+function collectIncome(){
+  const pn=G.playerNation.id;
+  let income=0;
+  Object.values(G.territories).forEach(t=>{
+    if(t.owner===pn){
+      income+=t.income;
+      if(t.capitalOf===pn)income+=3;
+    }
+  });
+  G.nations[pn].gold+=income;
+  showPhaseBanner(`💰 +${income} ${t('gold')}`);
+  G.phase='recruit';
+  updateTopBar();
+  renderPanel();
+}
+
+function recruit(terrId,unitType,amount){
+  const cost=UNITS[unitType].cost;
+  const pn=G.playerNation.id;
+  const totalCost=cost*amount;
+  if(G.nations[pn].gold<totalCost&&amount>0){return;}
+  G.nations[pn].gold-=totalCost;
+  G.territories[terrId].units[unitType]+=amount;
+  if(G.territories[terrId].units[unitType]<0)G.territories[terrId].units[unitType]=0;
+  updateTopBar();
+  renderPanel();
+  renderMap();
+}
+
+function startAction(mode){
+  if(!G.selectedTerritory)return;
+  if(G.territories[G.selectedTerritory].owner!==G.playerNation.id)return;
+  G.actionMode=mode;
+  G.sourceTerritory=G.selectedTerritory;
+  renderMap();
+  renderPanel();
+}
+
+function performMove(srcId,dstId){
+  const src=G.territories[srcId];
+  const dst=G.territories[dstId];
+  // Move all units (simplified - could do partial)
+  const unitTypes=['infantry','rocketeer','tank','fighter','missile'];
+  unitTypes.forEach(ut=>{
+    dst.units[ut]+=src.units[ut];
+    src.units[ut]=0;
+  });
+  G.actionMode=null;
+  G.sourceTerritory=null;
+  G.selectedTerritory=dstId;
+  showPhaseBanner(`🚶 → ${dst[LANG==='zh'?'zh':'en']}`);
+  renderMap();
+  updateTopBar();
+  renderPanel();
+}
+
+function performAttack(srcId,dstId){
+  const src=G.territories[srcId];
+  const dst=G.territories[dstId];
+  const attackerNation=G.era.nations.find(n=>n.id===src.owner);
+  const defenderNation=G.era.nations.find(n=>n.id===dst.owner);
+  
+  // Calculate combat
+  const atkPower=getCombatPower(src,'atk');
+  const defPower=getCombatPower(dst,'def');
+  
+  // Add randomness (±20%)
+  const atkRoll=atkPower*(0.8+Math.random()*0.4);
+  const defRoll=defPower*(0.8+Math.random()*0.4);
+  
+  // Missile damage (one-shot bonus)
+  let missileDamage=src.units.missile*10;
+  
+  const atkTotal=atkRoll+missileDamage;
+  const victory=atkTotal>defRoll;
+  
+  // Consume missiles
+  src.units.missile=0;
+  
+  // Resolve casualties
+  if(victory){
+    // Defender loses proportional units
+    const lossRatio=Math.min(1,atkTotal/(defPower+1));
+    const unitTypes=['infantry','rocketeer','tank','fighter','missile'];
+    unitTypes.forEach(ut=>{
+      dst.units[ut]=Math.max(0,Math.floor(dst.units[ut]*(1-lossRatio*0.8)));
+    });
+    // Attacker loses some
+    const atkLossRatio=Math.min(0.5,defPower/(atkPower+1));
+    unitTypes.forEach(ut=>{
+      src.units[ut]=Math.max(0,Math.floor(src.units[ut]*(1-atkLossRatio*0.5)));
+    });
+    // Transfer territory if defender has no units
+    if(countUnits(dst)===0){
+      const prevOwner=dst.owner;
+      dst.owner=src.owner;
+      // Move remaining attacker units in
+      unitTypes.forEach(ut=>{
+        dst.units[ut]+=src.units[ut];
+        src.units[ut]=0;
+      });
+      // Check if owner lost all territories
+      checkElimination(prevOwner);
+    }
+  }else{
+    // Attack repelled - attacker loses units
+    const lossRatio=Math.min(0.7,defPower/(atkPower+1));
+    const unitTypes=['infantry','rocketeer','tank','fighter','missile'];
+    unitTypes.forEach(ut=>{
+      src.units[ut]=Math.max(0,Math.floor(src.units[ut]*(1-lossRatio*0.6)));
+    });
+    // Defender also loses some
+    const defLoss=Math.min(0.3,atkPower/(defPower+1));
+    unitTypes.forEach(ut=>{
+      dst.units[ut]=Math.max(0,Math.floor(dst.units[ut]*(1-defLoss*0.5)));
+    });
+  }
+  
+  // Show combat overlay
+  showCombat(src,dst,attackerNation,defenderNation,atkTotal,defRoll,victory);
+  
+  G.actionMode=null;
+  G.sourceTerritory=null;
+  
+  checkVictory();
+  renderMap();
+  updateTopBar();
+}
+
+function showCombat(src,dst,atkNation,defNation,atkTotal,defTotal,victory){
+  const overlay=document.getElementById('combat-overlay');
+  const box=document.getElementById('combat-box');
+  box.innerHTML=`
+    <h2>⚔️ ${t('combat')}</h2>
+    <div class="combat-units">
+      <div class="combat-side">
+        <div class="side-label">${atkNation[LANG==='zh'?'zh':'en']}</div>
+        <div>⚔️ ${Math.round(atkTotal)}</div>
+        <div>${countUnits(src)} ${t('units')}</div>
+      </div>
+      <div style="font-size:24px;align-self:center;">⚔️</div>
+      <div class="combat-side">
+        <div class="side-label">${defNation[LANG==='zh'?'zh':'en']}</div>
+        <div>🛡️ ${Math.round(defTotal)}</div>
+        <div>${countUnits(dst)} ${t('units')}</div>
+      </div>
+    </div>
+    <div class="combat-result ${victory?'victory':'defeat'}">${victory?t('conquered'):t('repelled')}</div>
+    <button class="btn-primary" onclick="document.getElementById('combat-overlay').classList.remove('active');renderPanel();">OK</button>
+  `;
+  overlay.classList.add('active');
+}
+
+function checkElimination(nationId){
+  const hasTerritory=Object.values(G.territories).some(t=>t.owner===nationId);
+  if(!hasTerritory){
+    G.nations[nationId].alive=false;
+    if(nationId===G.playerNation.id){
+      gameOver(false);
+    }
+  }
+}
+
+function checkVictory(){
+  const totalTerrs=Object.keys(G.territories).length;
+  const myTerrs=Object.values(G.territories).filter(t=>t.owner===G.playerNation.id).length;
+  if(myTerrs>=totalTerrs*0.5){
+    gameOver(true);
+    return;
+  }
+  // Check if all enemies eliminated
+  const enemiesAlive=G.aiNations.some(ai=>G.nations[ai.nationId]?.alive);
+  if(!enemiesAlive&&G.aiNations.length>0){
+    gameOver(true);
+  }
+}
+
+function gameOver(won){
+  G.state='over';
+  const el=document.getElementById('game-over');
+  document.getElementById('go-title').textContent=won?t('won_game'):t('lost_game');
+  document.getElementById('go-title').style.color=won?'var(--gold)':'var(--danger)';
+  document.getElementById('go-subtitle').textContent=won?t('won_detail'):t('lost_detail');
+  el.classList.add('active');
+}
+
+function nextPhase(){
+  G.actionMode=null;
+  G.sourceTerritory=null;
+  if(G.phase==='recruit'){G.phase='move';showPhaseBanner(t('move_phase'));}
+  else if(G.phase==='move'){G.phase='attack';showPhaseBanner(t('attack_phase'));}
+  else if(G.phase==='attack'){endTurn();return;}
+  updateTopBar();
+  renderPanel();
+  renderMap();
+}
+
+function endTurn(){
+  G.actionMode=null;
+  G.sourceTerritory=null;
+  // AI turns
+  runAITurns();
+  G.turn++;
+  G.phase='income';
+  showPhaseBanner(t('income_phase'));
+  updateTopBar();
+  renderPanel();
+  renderMap();
+}
+
+// ==================== AI ====================
+function runAITurns(){
+  G.aiNations.forEach(ai=>{
+    if(!G.nations[ai.nationId]?.alive)return;
+    const nation=G.era.nations.find(n=>n.id===ai.nationId);
+    const diff=ai.difficulty;
+    
+    // Collect income
+    let income=0;
+    Object.values(G.territories).forEach(t=>{
+      if(t.owner===ai.nationId){
+        income+=t.income;
+        if(t.capitalOf===ai.nationId)income+=3;
+      }
+    });
+    G.nations[ai.nationId].gold+=income;
+    
+    // Recruit
+    const myTerrs=Object.values(G.territories).filter(t=>t.owner===ai.nationId);
+    if(myTerrs.length===0)return;
+    
+    const recruitBudget=Math.floor(G.nations[ai.nationId].gold*(diff==='hard'?0.7:diff==='normal'?0.5:0.3));
+    let spent=0;
+    const recruitTerr=myTerrs.find(t=>t.capitalOf===ai.nationId)||myTerrs[0];
+    
+    while(spent<recruitBudget){
+      // Pick unit based on difficulty
+      let unitType;
+      const r=Math.random();
+      if(diff==='hard'){
+        unitType=r<0.3?'tank':r<0.5?'fighter':r<0.7?'rocketeer':'infantry';
+      }else if(diff==='normal'){
+        unitType=r<0.4?'infantry':r<0.6?'rocketeer':r<0.8?'tank':'fighter';
+      }else{
+        unitType=r<0.6?'infantry':'rocketeer';
+      }
+      const u=UNITS[unitType];
+      if(spent+u.cost>recruitBudget)break;
+      recruitTerr.units[unitType]++;
+      spent+=u.cost;
+    }
+    G.nations[ai.nationId].gold-=spent;
+    
+    // Attack
+    const attackCount=diff==='hard'?3:diff==='normal'?2:1;
+    for(let i=0;i<attackCount;i++){
+      // Find territory with units adjacent to enemy
+      const attackCandidates=myTerrs.filter(t=>{
+        if(countUnits(t)<=1)return false;
+        return t.adj.some(aid=>{
+          const adj=G.territories[aid];
+          return adj&&adj.owner&&adj.owner!==ai.nationId;
+        });
+      });
+      if(attackCandidates.length===0)break;
+      
+      const attacker=attackCandidates[Math.floor(Math.random()*attackCandidates.length)];
+      const targets=attacker.adj.map(id=>G.territories[id]).filter(t=>t&&t.owner&&t.owner!==ai.nationId);
+      if(targets.length===0)break;
+      
+      const target=targets[Math.floor(Math.random()*targets.length)];
+      
+      // Simple combat resolution
+      const atkPow=getCombatPower(attacker,'atk');
+      const defPow=getCombatPower(target,'def');
+      const atkRoll=atkPow*(0.8+Math.random()*0.4);
+      const defRoll=defPow*(0.8+Math.random()*0.4);
+      
+      // Hard AI gets bonus
+      const bonus=diff==='hard'?1.3:diff==='normal'?1.1:1.0;
+      
+      if(atkRoll*bonus>defRoll){
+        const lossRatio=Math.min(1,atkRoll/(defPow+1));
+        const unitTypes=['infantry','rocketeer','tank','fighter','missile'];
+        unitTypes.forEach(ut=>{
+          target.units[ut]=Math.max(0,Math.floor(target.units[ut]*(1-lossRatio*0.8)));
+        });
+        if(countUnits(target)===0){
+          const prevOwner=target.owner;
+          target.owner=ai.nationId;
+          unitTypes.forEach(ut=>{
+            target.units[ut]+=attacker.units[ut];
+            attacker.units[ut]=0;
+          });
+          checkElimination(prevOwner);
+          if(prevOwner===G.playerNation.id){
+            // Check if player still alive
+            if(!G.nations[G.playerNation.id]?.alive){
+              gameOver(false);
+              return;
+            }
+          }
+        }
+      }else{
+        const lossRatio=Math.min(0.7,defRoll/(atkPow+1));
+        const unitTypes=['infantry','rocketeer','tank','fighter','missile'];
+        unitTypes.forEach(ut=>{
+          attacker.units[ut]=Math.max(0,Math.floor(attacker.units[ut]*(1-lossRatio*0.6)));
+        });
+      }
+    }
+    
+    // Move: consolidate forces toward borders (simplified)
+    if(diff!=='easy'){
+      myTerrs.forEach(t=>{
+        if(countUnits(t)>3){
+          const borderAdj=t.adj.map(id=>G.territories[id]).filter(a=>a&&a.owner!==ai.nationId);
+          if(borderAdj.length===0){
+            // Move units toward front
+            const innerAdj=t.adj.map(id=>G.territories[id]).filter(a=>a&&a.owner===ai.nationId);
+            const frontAdj=innerAdj.find(a=>a.adj.some(aid=>G.territories[aid]?.owner!==ai.nationId));
+            if(frontAdj){
+              const unitTypes=['infantry','rocketeer','tank','fighter','missile'];
+              unitTypes.forEach(ut=>{
+                frontAdj.units[ut]+=t.units[ut];
+                t.units[ut]=0;
+              });
+            }
+          }
+        }
+      });
+    }
+  });
+}
+
+// ==================== PHASE BANNER ====================
+function showPhaseBanner(text){
+  const banner=document.createElement('div');
+  banner.className='phase-banner';
+  banner.textContent=text;
+  document.body.appendChild(banner);
+  setTimeout(()=>banner.remove(),1500);
+}
+
+// ==================== SAVE/LOAD ====================
+function saveGame(){localStorage.setItem('woa_save',JSON.stringify({G:{state:G.state,era:G.era?.id,playerNation:G.playerNation?.id,aiNations:G.aiNations,turn:G.turn,phase:G.phase,territories:G.territories,nations:G.nations,lang:LANG}}));}
+function loadGame(){
+  const data=JSON.parse(localStorage.getItem('woa_save'));
+  if(!data?.G)return false;
+  const g=data.G;
+  G.state=g.state;G.era=ERAS[g.era];G.playerNation=G.era?.nations.find(n=>n.id===g.playerNation);
+  G.aiNations=g.aiNations||[];G.turn=g.turn||1;G.phase=g.phase||'income';
+  G.territories=g.territories||{};G.nations=g.nations||{};
+  if(G.state==='playing'){
+    document.getElementById('menu-screen').style.display='none';
+    document.getElementById('game-screen').classList.add('active');
+    document.getElementById('top-bar').classList.add('active');
+    renderMap();updateTopBar();renderPanel();
+  }
+  return true;
+}
+
+// Auto-save
+setInterval(()=>{if(G.state==='playing')saveGame();},30000);
+
+// ==================== INIT ====================
+renderMenu();
+// Try load saved game
+// loadGame(); // Uncomment to enable auto-load
 </script>
 </body>
 </html>
-
